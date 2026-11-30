@@ -91,3 +91,10 @@ rackConfig:
                   ip: "" # Specify the IP address of the DUT here
                   password: ""
                   prompt: "#"
+            hdmiCECController:
+                        type: remote-cec-client
+                        vendor: "Pulse Eight"
+                        adaptor: /dev/ttyACM0 # Adaptor device entry
+                        address: "" # Needs to be be filled out with IP address
+                        username: "" # Needs to be filled out with login username
+                        password: '' # Needs to be filled out with login password
