@@ -45,3 +45,9 @@ L3Tests:
       tests:
         - tvSettings_test51_SaveAspectRatio
         - tvSettings_test52_SaveDolbyVision
+
+    - repo: rdk-halif-test-hdmicec
+      enabled: true
+      tests:
+        - "hdmiCEC_test01_TransmitCECCommands"
+        - "hdmiCEC_test02_ReceiveCECCommands"
