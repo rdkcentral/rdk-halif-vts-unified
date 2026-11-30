@@ -3,9 +3,27 @@
 #** ******************************************************************************
 
 L3Tests:
-  description: "Config-driven unified HALIF L3 RAFT tests"
+  test:
+      artifacts:
+      #List of artifacts folders, test class copies the content of folder to the target device workspace
+      - "../../../build/bin"
+      # exectute command, this will appended with the target device workspace path
+      execute: "./run_hal_test.sh" #Execute command
+      type: UT-C # C (UT-C Cunit) / C++ (UT-G (g++ ut-core gtest backend))
+      suites:
+        1 :
+          name: "L3 power"
+        2 :
+          name: "L3 deepsleep"
+
   tests:
-    - module: "deepsleep"
+    - repo: rdk-halif-test-deepsleep_manager
       enabled: true
       tests:
-        - "deepsleep_test1_TriggerDeepsleep"
+        - deepsleep_test1_TriggerDeepsleep
+
+    - repo: rdk-halif-test-tvsettings
+      enabled: false
+      tests:
+        - tvSettings_test51_SaveAspectRatio
+        - tvSettings_test52_SaveDolbyVision
