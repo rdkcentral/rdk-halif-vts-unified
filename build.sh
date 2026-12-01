@@ -18,7 +18,6 @@
 #*  limitations under the License.
 #*
 #* 
-set -e
 
 # Colors
 RED='\033[0;31m'

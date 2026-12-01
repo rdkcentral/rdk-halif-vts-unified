@@ -35,13 +35,13 @@
 
 The Unified HALIF VTS Framework combines multiple RDK HALIF test repositories into a single executable test binary.
 
-The framework automatically:
+The build script automatically:
 
-- Synchronizes repositories listed in `manifest.xml`
+- Clones the HAL and test repositories listed in `manifest.xml` when they are not already checked out
+- Checks out UT-Core at the configured version (default: `5.2.0`)
 - Builds all HALIF test components into a single executable
 - Registers component test suites automatically
-- Collects runtime profile YAML files
-- Generates unified runtime profile files
+- Collects valid component profile YAML files and generates unified runtime profiles
 - Packages binaries and profiles into a deployable archive
 
 The framework is designed to support both Linux host execution and ARM target execution using a common build flow.
@@ -106,7 +106,8 @@ sudo apt install -y \
 
 ## ARM Build
 
-Source the platform SDK before building.
+Source the platform SDK before building. The build requires the SDK to define
+`CC`, `CXX`, `AR`, and `LD`.
 
 Example:
 
@@ -130,10 +131,34 @@ source <sdk-environment-setup>
 ./build.sh TARGET=arm
 ```
 
+Optional exports
+```
+export UT_CORE_DEFAULT_VERSION=<ut-core-version> #Default=5.2.0
+export UT_LOG_LEVEL=<ut core log level> # Default = 3
+```
+
+```bash
+UT_LOG_LEVEL=4 ./build.sh TARGET=arm
+```
+
+Use `./build.sh help` to display the supported commands and current defaults.
 Build artifacts are generated under:
 
 ```text
 build/
+```
+
+Clean generated build artifacts while keeping the checked-out dependencies:
+
+```bash
+./build.sh clean
+```
+
+For a full cleanup that also removes UT-Core and the component repository
+checkouts:
+
+```bash
+./build.sh dist_clean
 ```
 
 ---
@@ -176,6 +201,9 @@ are copied directly into:
 ```text
 build/bin/profiles/
 ```
+
+The DeepSleep wake-up sources profile is copied into both the sink and source
+profile directories when present.
 
 ---
 
@@ -228,6 +256,9 @@ bin/
 └── lib/
 ```
 
+For ARM builds, `build.sh` removes `build/bin/lib` before creating the archive and the run_hal_test.sh takes care of linking the platform binaries.
+The archive is created only when `build/bin/hal_test` exists and is executable.
+
 ---
 
 # L1/L2 Test Execution
@@ -279,6 +310,7 @@ Clean and rebuild:
 
 ```bash
 find build/bin/profiles -name "*.yaml"
+```
 
 ## Verify Runtime Includes
 
@@ -288,10 +320,10 @@ cat build/bin/profiles/sink/unified_sink_hal_profile.yaml
 
 ---
 
-* Notes
+## Notes
 
-- Component repositories are fetched from `manifest.xml`.
+- Component repositories are cloned according to `manifest.xml`.
 - Test registration is generated automatically
 - New HALIF repositories can be added without changing the framework logic.
 - Unified profiles use the existing UT-Core parser include mechanism.
-- The *framework supports* both Linux and ARM targets.
+- The framework supports both Linux and ARM targets.
