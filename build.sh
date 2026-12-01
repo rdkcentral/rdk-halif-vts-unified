@@ -35,7 +35,7 @@ RESET='\033[0m'
 TARGET=""
 VARIANT="C"
 UT_CORE_DEFAULT_VERSION="${UT_CORE_DEFAULT_VERSION:-5.2.0}"
-UT_LOG_LEVEL="${UT_LOG_LEVEL:-4}"
+UT_LOG_LEVEL="${UT_LOG_LEVEL:-3}"
 
 export UT_CORE_DEFAULT_VERSION
 export UT_LOG_LEVEL
@@ -95,13 +95,17 @@ dist_clean_project()
 # Display the supported command-line usage patterns for the build wrapper.
 print_usage()
 {
+    echo -e "${BOLD}${GREEN}Legacy VTS Unified Version    : ${RESET}${YELLOW}$(git rev-parse --abbrev-ref HEAD)${RESET}"
+    echo -e "${BOLD}${GREEN}UT_CORE_VERSION               : ${RESET}${YELLOW}$UT_CORE_DEFAULT_VERSION${RESET}"
+    echo -e "${BOLD}${GREEN}TARGET                        : ${RESET}${YELLOW}$TARGET${RESET}"
+    echo -e "${BOLD}${GREEN}UT_LOG_LEVEL                  : ${RESET}${YELLOW}$UT_LOG_LEVEL${RESET}\n"
     echo -e "${BOLD}${CYAN}Usage:${RESET}"
     echo -e "${BOLD}╔════════════════════════════════════════════════════════════════════════════════════╗${RESET}"
     echo -e "${BOLD}* ${GREEN}./build.sh TARGET=<target>${RESET}${YELLOW}  - Builds the test for specified target (arm, linux)${RESET} ${BOLD}   *${RESET}"
     echo -e "${BOLD}* ${GREEN}./build.sh clean${RESET}${YELLOW}            - Cleans the build folder${RESET} ${BOLD}                             *${RESET}"
     echo -e "${BOLD}* ${GREEN}./build.sh dist_clean${RESET}${YELLOW}       - Deletes all build and checkout folders${RESET} ${BOLD}              *${RESET}"
     echo -e "${BOLD}* ${GREEN}./build.sh help${RESET}${YELLOW}             - Displays this help message${RESET} ${BOLD}                          *${RESET}"
-    echo -e "${BOLD}* ${GREEN}UT_LOG_LEVEL=<0-4>${RESET}${YELLOW}          - 0=NONE 1=ERROR 2=WARNING 3=INFO 4=DEBUG (default: 4)${RESET} ${BOLD}*${RESET}"
+    echo -e "${BOLD}* ${GREEN}UT_LOG_LEVEL=<0-4>${RESET}${YELLOW}          - 0=NONE 1=ERROR 2=WARNING 3=INFO 4=DEBUG (default: 3)${RESET} ${BOLD}*${RESET}"
     echo -e "${BOLD}* ${GREEN}UT_LOG_LEVEL=4 ./build.sh TARGET=arm${RESET}${YELLOW} - Debug build${RESET} ${BOLD}                                *${RESET}"
     echo -e "${BOLD}╚════════════════════════════════════════════════════════════════════════════════════╝${RESET}"
 }
