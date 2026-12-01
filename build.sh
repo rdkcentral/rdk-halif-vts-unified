@@ -839,8 +839,10 @@ create_unified_tarball()
         return 0
     fi
 
-    if [ "${TARGET}" = "arm" ]; then
-        rm -rf "${BUILD_DIR}/bin/lib"
+    if [ "${TARGET}" = "arm" ] && [ -d "${BUILD_DIR}/bin/lib" ]; then
+        find "${BUILD_DIR}/bin/lib" -mindepth 1 -maxdepth 1 \
+            ! -name "libtvsettings.so" \
+            -exec rm -rf {} +
     fi
 
     rm -f "${archive_path}"
@@ -868,16 +870,32 @@ RUN_DIR=\$(realpath "\$(dirname "\$0")")
 PROJECT_ROOT=\$(realpath "\${RUN_DIR}/../..")
 
 #
+# Device Settings HAL library name differs between platforms (sink: libdshal.so, source: libds-hal.so)
+#
+if [ -e /usr/lib/libdshal.so ]; then
+    DEVICE_SETTINGS_HAL_LIB="/usr/lib/libdshal.so"
+elif [ -e /usr/lib/libds-hal.so ]; then
+    DEVICE_SETTINGS_HAL_LIB="/usr/lib/libds-hal.so"
+else
+    echo "WARNING: Neither /usr/lib/libdshal.so nor /usr/lib/libds-hal.so found"
+    DEVICE_SETTINGS_HAL_LIB="/usr/lib/libdshal.so"
+fi
+
+#
 # Create required HAL library symlinks before starting the test
 #
 echo "Creating HAL library symlinks..."
 
 ln -sf /usr/lib/libiarmmgrs-power-hal.so.0 "\${RUN_DIR}/libpower_manager.so"
-ln -sf /usr/lib/libdshal.so "\${RUN_DIR}/libdevice_settings.so"
+ln -sf "\${DEVICE_SETTINGS_HAL_LIB}" "\${RUN_DIR}/libdevice_settings.so"
 ln -sf /usr/lib/libRCECHal.so "\${RUN_DIR}/libhdmi_cec.so"
 ln -sf /usr/lib/libiarmmgrs-deepsleep-hal.so.0 "\${RUN_DIR}/libdeepsleep_manager.so"
 ln -sf /usr/lib/librmfAudioCapture.so.0 "\${RUN_DIR}/librmf_audio_capture.so"
-ln -sf /usr/lib/libtvsettings-hal.so "\${RUN_DIR}/libtvsettings.so"
+if [ -e /usr/lib/libtvsettings-hal.so ]; then
+    ln -sf /usr/lib/libtvsettings-hal.so "\${RUN_DIR}/libtvsettings.so"
+else
+    echo "/usr/lib/libtvsettings-hal.so not found; skipping libtvsettings.so link"
+fi
 
 PROFILE_PATH=""
 PROFILE_FILES=()

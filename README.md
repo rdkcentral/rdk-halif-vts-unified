@@ -228,6 +228,7 @@ cd build/bin
 ./run_hal_test.sh \
 -p profiles/source/unified_source_hal_profile.yaml
 ```
+Note : for source device remove the TV settings tests from the [vts_l1l2_test_setup.yaml](host/tests/TestCases/vts_l1l2_test_setup.yaml). If not removed, the executable would display tvsettings tests and run from dummy library linked.
 
 ### Run Directly
 
@@ -256,7 +257,9 @@ bin/
 └── lib/
 ```
 
-For ARM builds, `build.sh` removes `build/bin/lib` before creating the archive and the run_hal_test.sh takes care of linking the platform binaries.
+For ARM builds, `build.sh` removes all skeleton libraries from `build/bin/lib` except `libtvsettings.so` before creating the archive, and run_hal_test.sh takes care of linking the platform binaries.
+For Device Settings, the launcher links `/usr/lib/libdshal.so` if present,
+otherwise `/usr/lib/libds-hal.so`.
 The archive is created only when `build/bin/hal_test` exists and is executable.
 
 ---
