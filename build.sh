@@ -928,8 +928,7 @@ if [ \${#PROFILE_FILES[@]} -eq 0 ]; then
     exit 1
 fi
 
-export LD_LIBRARY_PATH="\${RUN_DIR}/lib:\${RUN_DIR}:/usr/lib:/lib\${LD_LIBRARY_PATH:+:\$LD_LIBRARY}"
-export LD_LIBRARY_PATH="/usr/lib:/lib:\${RUN_DIR}/lib:\${RUN_DIR}\${LD_LIBRARY_PATH:+:\$LD_LIBRARY}"
+export LD_LIBRARY_PATH="/usr/lib:/lib:\${RUN_DIR}/lib:\${RUN_DIR}\${LD_LIBRARY_PATH:+:\$LD_LIBRARY_PATH}"
 
 echo "Using Profiles:"
 printf '%s\n' "\${PROFILE_FILES[@]}"
