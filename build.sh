@@ -35,7 +35,10 @@ RESET='\033[0m'
 TARGET=""
 VARIANT="C"
 UT_CORE_DEFAULT_VERSION="${UT_CORE_DEFAULT_VERSION:-5.2.0}"
+UT_LOG_LEVEL="${UT_LOG_LEVEL:-4}"
+
 export UT_CORE_DEFAULT_VERSION
+export UT_LOG_LEVEL
 
 ##############################################################################
 # Argument Functions
@@ -72,7 +75,11 @@ clean_project()
     echo "Cleaning build artifacts..."
     rm -rf "${ROOT_DIR:-$(pwd)}/build"
     if [ -d "${ROOT_DIR:-$(pwd)}/ut-core" ]; then
-        make -C "${ROOT_DIR:-$(pwd)}/ut-core" cleanall >/dev/null 2>&1 || true
+        make -C "${ROOT_DIR:-$(pwd)}/ut-core" clean >/dev/null 2>&1 || true
+        if [ -d "${ROOT_DIR:-$(pwd)}/ut-core/framework/ut-control" ]; then
+            make -C "${ROOT_DIR:-$(pwd)}/ut-core/framework/ut-control" \
+                TARGET=${TARGET:-linux} clean >/dev/null 2>&1 || true
+        fi
     fi
 }
 
@@ -89,12 +96,14 @@ dist_clean_project()
 print_usage()
 {
     echo -e "${BOLD}${CYAN}Usage:${RESET}"
-    echo -e "${BOLD}╔═════════════════════════════════════════════════════════════════════════════════╗${RESET}"
-    echo -e "${BOLD}* ${GREEN}./build.sh TARGET=<target>${RESET}${YELLOW}  - Builds the test for specified target (arm, linux)${RESET} ${BOLD}*${RESET}"
-    echo -e "${BOLD}* ${GREEN}./build.sh clean${RESET}${YELLOW}            - Cleans the build folder${RESET} ${BOLD}                          *${RESET}"
-    echo -e "${BOLD}* ${GREEN}./build.sh dist_clean${RESET}${YELLOW}       - Deletes all build and checkout folders${RESET} ${BOLD}           *${RESET}"
-    echo -e "${BOLD}* ${GREEN}./build.sh help${RESET}${YELLOW}             - Displays this help message${RESET} ${BOLD}                       *${RESET}"
-    echo -e "${BOLD}╚═════════════════════════════════════════════════════════════════════════════════╝${RESET}"
+    echo -e "${BOLD}╔════════════════════════════════════════════════════════════════════════════════════╗${RESET}"
+    echo -e "${BOLD}* ${GREEN}./build.sh TARGET=<target>${RESET}${YELLOW}  - Builds the test for specified target (arm, linux)${RESET} ${BOLD}   *${RESET}"
+    echo -e "${BOLD}* ${GREEN}./build.sh clean${RESET}${YELLOW}            - Cleans the build folder${RESET} ${BOLD}                             *${RESET}"
+    echo -e "${BOLD}* ${GREEN}./build.sh dist_clean${RESET}${YELLOW}       - Deletes all build and checkout folders${RESET} ${BOLD}              *${RESET}"
+    echo -e "${BOLD}* ${GREEN}./build.sh help${RESET}${YELLOW}             - Displays this help message${RESET} ${BOLD}                          *${RESET}"
+    echo -e "${BOLD}* ${GREEN}UT_LOG_LEVEL=<0-4>${RESET}${YELLOW}          - 0=NONE 1=ERROR 2=WARNING 3=INFO 4=DEBUG (default: 4)${RESET} ${BOLD}*${RESET}"
+    echo -e "${BOLD}* ${GREEN}UT_LOG_LEVEL=4 ./build.sh TARGET=arm${RESET}${YELLOW} - Debug build${RESET} ${BOLD}                                *${RESET}"
+    echo -e "${BOLD}╚════════════════════════════════════════════════════════════════════════════════════╝${RESET}"
 }
 
 # Ensure the selected target is valid before continuing the build flow.
@@ -130,7 +139,11 @@ initialize_paths()
     UNIFIED_SRC_DIR="${ROOT_DIR}/src"
     BUILD_DIR="${ROOT_DIR}/build"
     PROFILE_DIR="${ROOT_DIR}/profiles"
+    SKELETON_BUILD_DIR="${BUILD_DIR}/skeletons"
+    SKELETON_LIB_DIR="${BUILD_DIR}/bin/lib"
 
+    mkdir -p "${SKELETON_BUILD_DIR}"
+    mkdir -p "${SKELETON_LIB_DIR}"
     # Do not create repo-local profile directories under the project root.
     # Runtime profiles are generated only under build/bin/profiles and are used
     # as the source of truth during execution.
@@ -158,6 +171,7 @@ print_banner()
     echo -e "${BOLD}${CYAN}Unified HALIF Build${RESET}"
     echo -e "${BOLD}${GREEN}VARIANT    : ${RESET}${YELLOW}${VARIANT}${RESET}"
     echo -e "${BOLD}${GREEN}UT-Core    : ${RESET}${YELLOW}${UT_CORE_DEFAULT_VERSION}${RESET}"
+    echo -e "${BOLD}${GREEN}UT-Log Level : ${RESET}${YELLOW}${UT_LOG_LEVEL}${RESET}"
 
     if [ "${TARGET}" = "arm" ]; then
         echo -e "${BOLD}${GREEN}Build Mode : ${RESET}${YELLOW}ARM${RESET}"
@@ -343,10 +357,8 @@ add_source_directories()
     if [ -d "${repo_path}/src" ]; then
         SRC_DIRS="${SRC_DIRS} ${repo_path}/src"
     fi
-
-    if [ -d "${repo_path}/skeletons/src" ]; then
-        SRC_DIRS="${SRC_DIRS} ${repo_path}/skeletons/src"
-    fi
+    # Skeleton sources are compiled separately as shared libraries
+    # and linked dynamically at runtime.
 }
 
 # Perform repo-specific preparation: remove standalone main and register tests for one repo.
@@ -392,9 +404,7 @@ add_include_directory()
     local path="$1"
 
     if [ -d "${path}" ]; then
-
         INC_DIRS="${INC_DIRS} ${path}"
-
         echo "Include Path Added: ${path}"
     fi
 }
@@ -405,7 +415,6 @@ discover_include_paths()
     for repo in ${HAL_REPOS} ${TEST_REPOS}
     do
         REPO_PATH="${WORKSPACE_DIR}/${repo}"
-
         add_include_directory "${REPO_PATH}/include"
         add_include_directory "${REPO_PATH}/src"
         add_include_directory "${REPO_PATH}/skeletons/src"
@@ -531,6 +540,8 @@ export_build_variables()
     export TARGET
     export TOP_DIR="${ROOT_DIR}"
     export BIN_DIR="${BUILD_DIR}/bin"
+    export SKELETON_LIB_DIR
+    export SKELETON_LDFLAGS
 }
 
 ##############################################################################
@@ -551,6 +562,18 @@ print_debug_information()
     echo "INC_DIRS"
     echo "========================================="
     printf "%s\n" ${INC_DIRS}
+
+    echo
+    echo "========================================="
+    echo "Skeleton Library Path"
+    echo "========================================="
+    echo "${SKELETON_LIB_DIR}"
+
+    echo
+    echo "========================================="
+    echo "Skeleton Link Flags"
+    echo "========================================="
+    echo "${SKELETON_LDFLAGS}"
 
     echo
     echo "========================================="
@@ -706,7 +729,78 @@ copy_profiles_to_bin()
     done
 
     echo "Copied profiles into: ${dst_profiles}"
+    
+    rm -rf "${ROOT_DIR}/profiles"
+    cp -R "${dst_profiles}" "${ROOT_DIR}/profiles"
+
+    echo "Copied profiles to: ${ROOT_DIR}/profiles"
 }
+
+##############################################################################
+# Skeleton Library Build
+##############################################################################
+
+build_skeleton_libraries()
+{
+    echo
+    echo "========================================="
+    echo "Building Skeleton Libraries"
+    echo "========================================="
+    
+    mkdir -p "${SKELETON_LIB_DIR}"
+
+    SKELETON_LDFLAGS=""
+
+    for repo in ${TEST_REPOS}
+    do
+        local repo_path="${WORKSPACE_DIR}/${repo}"
+        local skeleton_src="${repo_path}/skeletons/src"
+
+        [ -d "${skeleton_src}" ] || continue
+
+        local lib_name
+        lib_name=$(basename "${repo_path}")
+        # remove any "rdk-halif-test-" prefix from the library name
+        lib_name=${lib_name#rdk-halif-test-}
+
+        local output_lib="${SKELETON_LIB_DIR}/lib${lib_name}.so"
+
+        echo
+        echo "Creating: ${output_lib}"
+
+        local source_files
+
+        source_files=$(
+            find "${skeleton_src}" \
+                -type f \
+                -name "*.c"
+        )
+        
+        [ -z "${source_files}" ] && continue
+
+        local include_flags=""
+
+        for inc in ${INC_DIRS}
+        do
+            include_flags="${include_flags} -I${inc}"
+        done
+
+        ${CC} \
+            -shared \
+            -fPIC \
+            ${KCFLAGS} \
+            ${include_flags} \
+            ${source_files} \
+            -o "${output_lib}"
+
+        SKELETON_LDFLAGS="${SKELETON_LDFLAGS} -l${lib_name}"
+
+        echo "Built: ${output_lib}"
+    done
+
+    export SKELETON_LDFLAGS
+}
+
 
 
 # Invoke the actual Make-based unified HAL build for the selected target and variant.
@@ -717,22 +811,42 @@ build_project()
     echo "Building Unified HALIF"
     echo "========================================="
 
-    make TARGET=${TARGET} VARIANT=${VARIANT}
+    export YLDFLAGS="-L${SKELETON_LIB_DIR} ${SKELETON_LDFLAGS}"
+
+    if [[ ! "${UT_LOG_LEVEL}" =~ ^[0-4]$ ]]; then
+        echo "ERROR: UT_LOG_LEVEL must be a number 0-4; got '${UT_LOG_LEVEL}'"
+        exit 1
+    fi
+
+    make TARGET=${TARGET} VARIANT=${VARIANT} UT_LOG_LEVEL=${UT_LOG_LEVEL}
 }
 
 # Package the built runtime bin directory into a unified tarball for distribution.
 create_unified_tarball()
 {
+    local executable="${BUILD_DIR}/bin/hal_test"
     local archive_path="${BUILD_DIR}/vts_hal_unified.tar.gz"
 
-    if [ -d "${BUILD_DIR}/bin" ]; then
-        rm -f "${archive_path}"
-        tar -czf "${archive_path}" -C "${BUILD_DIR}" bin
+    if [ ! -x "${executable}" ]; then
         echo
-        echo "Created Unified Tarball: ${archive_path}"
-    else
-        echo "WARNING: build/bin not found; skipping tarball creation"
+        echo "WARNING: Executable not found: ${executable}"
+        echo "Skipping tarball creation"
+        return 0
     fi
+
+    if [ "${TARGET}" = "arm" ]; then
+        rm -rf "${BUILD_DIR}/bin/lib"
+    fi
+
+    rm -f "${archive_path}"
+    tar -czf "${archive_path}" -C "${BUILD_DIR}" bin
+    echo
+    echo "Created Unified Tarball: ${archive_path}"
+
+    echo
+    echo "========================================="
+    echo "Build Complete"
+    echo "========================================="
 }
 
 ##############################################################################
@@ -747,6 +861,19 @@ cat > "${BIN_DIR}/run_hal_test.sh" << EOF
 
 RUN_DIR=\$(realpath "\$(dirname "\$0")")
 PROJECT_ROOT=\$(realpath "\${RUN_DIR}/../..")
+
+#
+# Create required HAL library symlinks before starting the test
+#
+echo "Creating HAL library symlinks..."
+
+ln -sf /usr/lib/libiarmmgrs-power-hal.so.0 "\${RUN_DIR}/libpower_manager.so"
+ln -sf /usr/lib/libdshal.so "\${RUN_DIR}/libdevice_settings.so"
+ln -sf /usr/lib/libRCECHal.so "\${RUN_DIR}/libhdmi_cec.so"
+ln -sf /usr/lib/libiarmmgrs-deepsleep-hal.so.0 "\${RUN_DIR}/libdeepsleep_manager.so"
+ln -sf /usr/lib/librmfAudioCapture.so.0 "\${RUN_DIR}/librmf_audio_capture.so"
+ln -sf /usr/lib/libtvsettings-hal.so "\${RUN_DIR}/libtvsettings.so"
+
 PROFILE_PATH=""
 PROFILE_FILES=()
 EXTRA_ARGS=()
@@ -801,7 +928,8 @@ if [ \${#PROFILE_FILES[@]} -eq 0 ]; then
     exit 1
 fi
 
-export LD_LIBRARY_PATH="\${RUN_DIR}/lib:\${RUN_DIR}:/usr/lib:/lib\${LD_LIBRARY_PATH:+:\$LD_LIBRARY_PATH}"
+export LD_LIBRARY_PATH="\${RUN_DIR}/lib:\${RUN_DIR}:/usr/lib:/lib\${LD_LIBRARY_PATH:+:\$LD_LIBRARY}"
+export LD_LIBRARY_PATH="/usr/lib:/lib:\${RUN_DIR}/lib:\${RUN_DIR}\${LD_LIBRARY_PATH:+:\$LD_LIBRARY}"
 
 echo "Using Profiles:"
 printf '%s\n' "\${PROFILE_FILES[@]}"
@@ -872,14 +1000,10 @@ fi
     export_build_variables
     print_debug_information
     copy_profiles_to_bin
+    build_skeleton_libraries
     build_project
     generate_launcher
     create_unified_tarball
-
-    echo
-    echo "========================================="
-    echo "Build Complete"
-    echo "========================================="
 }
 
 main "$@"
