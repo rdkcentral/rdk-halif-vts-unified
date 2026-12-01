@@ -102,7 +102,7 @@ class VTSTestHelperClass(utHelperClass):
 
         for i in range(self.instance_list):
 
-            profile_file_path = profile.replace("\\", "/").removeprefix("bin/")
+            profile_file_path = profile.replace("\\", "/").removeprefix("../../../")
 
             self.module_config_profile_files.append(profile_file_path)
             self.test_config.test.execute += f" -p {profile_file_path}"

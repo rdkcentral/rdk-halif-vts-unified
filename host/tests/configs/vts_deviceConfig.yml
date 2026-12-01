@@ -29,4 +29,4 @@ deviceConfig:
     wait_time: 320
     profile_type: "source"   # source or sink
     test:
-      profile: "bin/profiles/{profile_type}/unified_{profile_type}_hal_profile.yaml"
+      profile: "../../../profiles/{profile_type}/unified_{profile_type}_hal_profile.yaml"
