@@ -46,6 +46,7 @@ The supplied setup file lists these L3 tests:
 
 | Component Repository | Enabled by Default |
 |----------------------|--------------------|
+| `rdk-halif-test-initial-setup` | No |
 | `rdk-halif-test-tvsettings` | No |
 | `rdk-halif-test-hdmi_cec` | No |
 | `rdk-halif-test-deepsleep_manager` | No |
@@ -107,11 +108,12 @@ The platform must match the device configuration.
 | Console / Controller | Used By | Description |
 |----------------------|---------|-------------|
 | `default` | All | Default RAFT console. DeepSleep uses it to check whether the DUT is awake and to read the network interfaces. |
-| `ssh_hal_test` | HDMI-CEC | HAL test session used by HDMI-CEC |
+| `serial` | Initial Setup | Reads `/version.txt` for the build-version test. Configure the serial device and baud rate. |
+| `ssh_hal_test` | HDMI-CEC, Initial Setup | Runs `lsmod` and Miracast commands for Initial Setup; also used by HDMI-CEC. |
 | `ssh_hal_test_0` | Unified TV Settings, RMF Audio Capture | Runs the component HAL test menu. |
 | `ssh_hal_test_1` | Unified TV Settings, RMF Audio Capture, DeepSleep | Plays TV/RMF streams in unified mode; runs the DeepSleep Manager binary. |
 | `ssh_hal_test_2` | DeepSleep | Runs the Power Manager HAL test binary. |
-| `ssh_player` | Standalone TV Settings, RMF Audio Capture | Plays streams in component-local (non-unified) test configurations. |
+| `ssh_player` | Initial Setup, TV Settings and RMF Audio Capture | Runs `westeros_test` for Initial Setup and plays streams for component-local tests. |
 | `hdmiCECController` | HDMI-CEC | Host with a CEC adaptor that sends and monitors CEC messages. |
 
 RAFT selects the first console with `enabled: true` as the default session, and
@@ -120,8 +122,11 @@ falls back to `default` if no console is enabled.
 Configure every console used by the enabled tests. TV Settings and RMF Audio
 Capture use `ssh_hal_test_0` for the HAL menu and `ssh_hal_test_1` for media
 playback in unified mode. DeepSleep uses `ssh_hal_test_1` and
-`ssh_hal_test_2`. HDMI-CEC uses `ssh_hal_test`. Keep these sessions distinct
-when running the corresponding tests. If a requested console is
+`ssh_hal_test_2`. HDMI-CEC uses `ssh_hal_test`. Initial Setup uses `serial`,
+`ssh_hal_test` and `ssh_player`; its build-version test requires the `serial`
+session, which is commented out in the supplied rack config. Configure it when
+running that test. Keep these sessions distinct when running the corresponding
+tests. If a requested console is
 missing, RAFT logs a message and returns the first console in the list instead.
 Several roles can then share one SSH session; for example, the DeepSleep and
 Power Manager binaries would run on the same session and interfere with each
@@ -185,6 +190,21 @@ rackConfig:
                   ip: "<DUT_IP>"
                   password: "<DUT_PASSWORD>"
                   prompt: "#"
+                - ssh_player:
+                  type: "ssh"
+                  port: "30033"
+                  username: "root"
+                  ip: "<DUT_IP>"
+                  password: "<DUT_PASSWORD>"
+                  prompt: "#"
+                - serial:
+                  type: "serial"
+                  port: "/dev/ttyUSB0"
+                  baudRate: "115200"
+                  dataBits: "8"
+                  stopBits: "1"
+                  parity: None
+                  FlowControl: None
             hdmiCECController:
               type: remote-cec-client
               vendor: "Pulse Eight"
@@ -268,7 +288,7 @@ Each name under `tests` must match a Python class defined in a module under
 `vts_hal_test_components/<repo>/host/tests`. These are class names, not the
 test case names registered in the HAL test binary.
 
-The following example runs the HDMI-CEC tests and the DeepSleep test:
+The following example runs the Initial Setup, HDMI-CEC and DeepSleep tests:
 
 ```yaml
 L3Tests:
@@ -284,6 +304,8 @@ L3Tests:
         name: "L3 deepsleep"
       3:
         name: "L3 hdmi cec"
+      6:
+        name: "L3 initialSetup"
 
   tests:
     - repo: rdk-halif-test-hdmi_cec
@@ -296,12 +318,34 @@ L3Tests:
       enabled: true
       tests:
         - deepsleep_test1_TriggerDeepsleep
+
+    - repo: rdk-halif-test-initial-setup
+      enabled: true
+      tests:
+        - initialSetupTests_test1_verify_build_version
+        - initialSetupTests_test2_verify_lsmod
+        - initialSetupTests_test3_verify_westeros
+        - initialSetupTests_test4_verify_miracast_test
 ```
 
 Edit the supplied setup file in place. The component tests always read the
 `L3Tests.test` section from `host/tests/TestCases/vts_l3_test_setup.yaml`.
 
 ### Test Specific Prerequisites
+
+#### Initial Setup
+
+- The shared setup enables four Initial Setup tests. The build-version test
+  reads `/version.txt` over the `serial` session and prompts for the expected
+  version; configure the serial port and baud rate in the rack configuration.
+- The `lsmod` test requires an SSH session that can run `lsmod` on the DUT.
+- The Westeros test runs `westeros_test` through `ssh_player`, then asks the
+  operator to confirm that a triangular display is visible over HDMI. Ensure
+  the test app is installed and an HDMI display is attached.
+- The Miracast test requires a `wlan0` interface, Wi-Fi connectivity and
+  Wi-Fi Direct/P2P support. It reads vendor-specific setup commands from
+  `miracast_Config.yml`; set `soc_vendor` to a key in that file. Keep a mobile
+  device on the same Wi-Fi network with casting enabled for the prompts.
 
 #### TV Settings
 
