@@ -3,16 +3,18 @@
 ## Table of Contents
 
 - [Acronyms, Terms and Abbreviations](#acronyms-terms-and-abbreviations)
-- [Description](#Description)
-- [Repository Structure](#Repository-Structure)
-- [Prerequisites](#Prerequisites)
-- [Build Instructions](#Build-Instructions)
-- [Running the Test Suite](#Running-the-Test-Suite)
-- [Runtime Profiles](#Runtime-Profiles)
-- [Supported Components](#Supported-Components)
-- [Packaging](#Packaging)
-- [L1/L2 Test Execution](#L1/L2-Test-Execution)
-- [Troubleshooting](#Troubleshooting)
+- [Description](#description)
+- [Repository Structure](#repository-structure)
+- [Supported Components](#supported-components)
+- [Prerequisites](#prerequisites)
+- [Build Instructions](#build-instructions)
+- [Runtime Profiles](#runtime-profiles)
+- [Running the Test Suite](#running-the-test-suite)
+- [Packaging](#packaging)
+- [L1/L2 Test Execution](#l1l2-test-execution)
+- [L3 Test Execution](#l3-test-execution)
+- [Troubleshooting](#troubleshooting)
+- [Notes](#notes)
 ---
 
 # Acronyms, Terms and Abbreviations
@@ -266,6 +268,9 @@ The archive is created only when `build/bin/hal_test` exists and is executable.
 
 # L1/L2 Test Execution
 
+For manual execution and Python automation setup, see the
+[VTS L1 L2 Test Procedure](docs/pages/vts-l1-l2-test-procedure.md).
+
 Deploy package:
 
 ```bash
@@ -288,6 +293,13 @@ Run:
 ./run_hal_test.sh \
 -p profiles/sink/unified_sink_hal_profile.yaml
 ```
+
+---
+
+# L3 Test Execution
+
+L3 tests are run through Python/RAFT automation. For setup and execution, see
+the [VTS L3 Test Procedure](docs/pages/vts-l3-test-procedure.md).
 
 ---
 
