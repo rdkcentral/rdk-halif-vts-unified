@@ -39,55 +39,55 @@ rackConfig:
 
       devices:
         - dut:
-            ip: ""
-            description: ""
-            platform: ""
+            ip: "" # Specify the IP address of the DUT here
+            description: "Test DUT"
+            platform: "" # Specify the platform type here, e.g., "Panel", make sure it matches the one in vts_deviceConfig.yml
 
             consoles:
               - default:
                   type: "ssh"
-                  port: ""
-                  username: ""
-                  ip: ""
+                  port: "" # Specify the SSH port of the DUT here
+                  username: "" # Specify the SSH username of the DUT here
+                  ip: "" # Specify the IP address of the DUT here
                   password: ""
                   prompt: "#"
 
               - ssh_hal_test_0:
                   type: "ssh"
-                  port: ""
-                  username: ""
-                  ip: ""
+                  port: "" # Specify the SSH port of the DUT here
+                  username: "" # Specify the SSH username of the DUT here
+                  ip: "" # Specify the IP address of the DUT here
                   password: ""
                   prompt: "#"
 
               - ssh_hal_test_1:
                   type: "ssh"
-                  port: ""
-                  username: ""
-                  ip: ""
+                  port: "" # Specify the SSH port of the DUT here
+                  username: "" # Specify the SSH username of the DUT here
+                  ip: "" # Specify the IP address of the DUT here
                   password: ""
                   prompt: "#"
 
               - ssh_hal_test_2:
                   type: "ssh"
-                  port: ""
-                  username: ""
-                  ip: ""
+                  port: "" # Specify the SSH port of the DUT here
+                  username: "" # Specify the SSH username of the DUT here
+                  ip: "" # Specify the IP address of the DUT here
                   password: ""
                   prompt: "#"
 
               - ssh_player:
                   type: "ssh"
-                  port: ""
-                  username: ""
-                  ip: ""
+                  port: "" # Specify the SSH port of the DUT here
+                  username: "" # Specify the SSH username of the DUT here
+                  ip: "" # Specify the IP address of the DUT here
                   password: ""
                   prompt: "#"
 
               - ssh_hal_test:
                   type: "ssh"
-                  port: ""
-                  username: ""
-                  ip: ""
+                  port: "" # Specify the SSH port of the DUT here
+                  username: "" # Specify the SSH username of the DUT here
+                  ip: "" # Specify the IP address of the DUT here
                   password: ""
                   prompt: "#"

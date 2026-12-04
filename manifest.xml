@@ -11,7 +11,7 @@
 <project name="rdk-halif-test-hdmi_cec" path="rdk-halif-test-hdmi_cec" revision="main" groups="test"/>
 
 <project name="rdk-halif-deepsleep_manager" path="rdk-halif-deepsleep_manager" revision="main" groups="hal"/>
-<project name="rdk-halif-test-deepsleep_manager" path="rdk-halif-test-deepsleep_manager" revision="main" groups="test"/>
+<project name="rdk-halif-test-deepsleep_manager" path="rdk-halif-test-deepsleep_manager" revision="develop" groups="test"/>
 
 <project name="rdk-halif-rmf_audio_capture" path="rdk-halif-rmf_audio_capture" revision="main" groups="hal"/>
 <project name="rdk-halif-test-rmf_audio_capture" path="rdk-halif-test-rmf_audio_capture" revision="main" groups="test"/>
