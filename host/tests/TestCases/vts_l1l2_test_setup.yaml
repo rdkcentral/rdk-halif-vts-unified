@@ -22,7 +22,6 @@
 
 VTS:
   description: Unified HALIF native L1 and L2 test setup
-  num_of_instances: 1
   test:
     artifacts:
     - ../../../build/vts_hal_unified.tar.gz

@@ -39,55 +39,77 @@ rackConfig:
 
       devices:
         - dut:
-            ip: "" # Specify the IP address of the DUT here
+            ip: "10.x.x.x" # Specify the IP address of the DUT here
             description: "Test DUT"
             platform: "" # Specify the platform type here, e.g., "Panel", make sure it matches the one in vts_deviceConfig.yml
 
             consoles:
               - default:
                   type: "ssh"
-                  port: "" # Specify the SSH port of the DUT here
+                  port: "xxx22" # Specify the SSH port of the DUT here
                   username: "" # Specify the SSH username of the DUT here
-                  ip: "" # Specify the IP address of the DUT here
+                  ip: "10.x.x.x" # Specify the IP address of the DUT here
                   password: ""
                   prompt: "#"
 
               - ssh_hal_test_0:
                   type: "ssh"
-                  port: "" # Specify the SSH port of the DUT here
+                  port: "xxx22" # Specify the SSH port of the DUT here
                   username: "" # Specify the SSH username of the DUT here
-                  ip: "" # Specify the IP address of the DUT here
+                  ip: "10.x.x.x" # Specify the IP address of the DUT here
                   password: ""
                   prompt: "#"
 
               - ssh_hal_test_1:
                   type: "ssh"
-                  port: "" # Specify the SSH port of the DUT here
+                  port: "xxx22" # Specify the SSH port of the DUT here
                   username: "" # Specify the SSH username of the DUT here
-                  ip: "" # Specify the IP address of the DUT here
+                  ip: "10.x.x.x" # Specify the IP address of the DUT here
                   password: ""
                   prompt: "#"
 
               - ssh_hal_test_2:
                   type: "ssh"
-                  port: "" # Specify the SSH port of the DUT here
+                  port: "xxx22" # Specify the SSH port of the DUT here
                   username: "" # Specify the SSH username of the DUT here
-                  ip: "" # Specify the IP address of the DUT here
+                  ip: "10.x.x.x" # Specify the IP address of the DUT here
                   password: ""
                   prompt: "#"
 
               - ssh_player:
                   type: "ssh"
-                  port: "" # Specify the SSH port of the DUT here
+                  port: "xxx22" # Specify the SSH port of the DUT here
                   username: "" # Specify the SSH username of the DUT here
-                  ip: "" # Specify the IP address of the DUT here
+                  ip: "10.x.x.x" # Specify the IP address of the DUT here
                   password: ""
                   prompt: "#"
 
               - ssh_hal_test:
                   type: "ssh"
-                  port: "" # Specify the SSH port of the DUT here
+                  port: "xxx22" # Specify the SSH port of the DUT here
                   username: "" # Specify the SSH username of the DUT here
-                  ip: "" # Specify the IP address of the DUT here
+                  ip: "10.x.x.x" # Specify the IP address of the DUT here
                   password: ""
                   prompt: "#"
+
+              # - serial:
+              #     type: "serial"
+              #     port: "" #Com port for serial connection
+              #     baudRate: "" # Baud rate for serial connection
+              #     dataBits: "" # Data bits for serial connection
+              #     stopBits: "" # Stop bits for serial connection
+              #     parity: None # Parity for serial connection
+              #     FlowControl: None # Flow control for serial connection
+
+            outbound:
+              download_url: "http://localhost:8000/" # Download location for the CPE device
+              httpProxy: # Local proxy if required
+              workspaceDirectory: "./logs/workspace" # Local working directory
+
+            # hdmiCECController:
+            #             type: remote-cec-client
+            #             vendor: "Pulse Eight"
+            #             adaptor: /dev/ttyACM0 # Adaptor device entry
+            #             address: "10.242.30.151" # Needs to be be filled out with IP address
+            #             username: "" # Needs to be filled out with login username
+            #             password: 'sky_1234' # Needs to be filled out with login password

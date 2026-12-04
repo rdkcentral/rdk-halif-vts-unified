@@ -33,15 +33,97 @@ L3Tests:
           name: "L3 power"
         2 :
           name: "L3 deepsleep"
+        3 :
+          name: "L3 hdmi cec"
+        4 :
+          name: "L3 rmfAudioCapture"
+        5 :
+          name: "L3 tvSettings"
+        6 :
+          name: "L3 initialSetup"
 
   tests:
-    - repo: rdk-halif-test-deepsleep_manager
+    - repo: rdk-halif-test-initial-setup
       enabled: true
       tests:
-        - deepsleep_test1_TriggerDeepsleep
+        - initialSetupTests_test1_verify_build_version
+        - initialSetupTests_test2_verify_lsmod
+        - initialSetupTests_test3_verify_westeros
+        - initialSetupTests_test4_verify_miracast_test
 
     - repo: rdk-halif-test-tvsettings
       enabled: false
       tests:
+        - tvSettings_test01_CheckVideoFormat
+        - tvSettings_test02_CheckVideoResolution
+        - tvSettings_test03_CheckVideoFrameRate
+        - tvSettings_test04_CheckVideoSource
+        - tvSettings_test05_Backlight
+        - tvSettings_test06_BacklightFade
+        - tvSettings_test07_BacklightMode
+        - tvSettings_test08_TVDimmingMode
+        - tvSettings_test09_LocalDimmingLevel
+        - tvSettings_test10_Brightness
+        - tvSettings_test11_Contrast
+        - tvSettings_test12_Sharpness
+        - tvSettings_test13_Saturation
+        - tvSettings_test14_Hue
+        - tvSettings_test15_ColorTemp
+        - tvSettings_test16_AspectRatio
+        - tvSettings_test17_DynamicContrast
+        - tvSettings_test18_DynamicGamma
+        - tvSettings_test19_DolbyVision
+        - tvSettings_test20_PictureMode
+        - tvSettings_test21_ColorTempRgain
+        - tvSettings_test22_ColorTempGgain
+        - tvSettings_test23_ColorTempBgain
+        - tvSettings_test24_colorTempRpostOffset
+        - tvSettings_test25_ColorTempGpostOffset
+        - tvSettings_test26_colorTempBpostOffset
+        - tvSettings_test27_WBcalibration
+        - tvSettings_test28_GammaTable
+        - tvSettings_test29_DvTmax
+        - tvSettings_test30_ComponentSaturation
+        - tvSettings_test31_ComponentHue
+        - tvSettings_test32_ComponentLuma
+        - tvSettings_test33_EnableGammaMode
+        - tvSettings_test34_SetGammaPattern
+        - tvSettings_test35_RGBPattern
+        - tvSettings_test36_GrayPattern
+        - tvSettings_test37_EnableLDIMPixel
+        - tvSettings_test38_EnableLDIM
+        - tvSettings_test39_SetBacklightTestMode
+        - tvSettings_test40_EnableDynamicContrast
+        - tvSettings_test41_EnableLocalContrast
+        - tvSettings_test42_SaveBacklightValues
+        - tvSettings_test43_SaveTVDimmingMode
+        - tvSettings_test44_SaveLocalDimmingLevel
+        - tvSettings_test45_SaveBrightness
+        - tvSettings_test46_SaveContrast
+        - tvSettings_test47_SaveSharpness
+        - tvSettings_test48_SaveSaturation
+        - tvSettings_test49_SaveHue
+        - tvSettings_test50_SaveColorTemperature
         - tvSettings_test51_SaveAspectRatio
         - tvSettings_test52_SaveDolbyVision
+        - tvSettings_test53_SavePictureMode
+        - tvSettings_test54_SaveCMS
+        - tvSettings_test55_SaveGammaTable
+        - tvSettings_test56_SaveDvTmaxValue
+
+    - repo: rdk-halif-test-hdmi_cec
+      enabled: false
+      tests:
+        - hdmiCEC_test01_TransmitCECCommands
+        - hdmiCEC_test02_ReceiveCECCommands
+
+    - repo: rdk-halif-test-deepsleep_manager
+      enabled: false
+      tests:
+        - deepsleep_test1_TriggerDeepsleep
+
+    - repo: rdk-halif-test-rmf_audio_capture
+      enabled: false
+      tests:
+        - rmfAudio_test01_primaryDataCapture
+        - rmfAudio_test02_primaryJitterTest
