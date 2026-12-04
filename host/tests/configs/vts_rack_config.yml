@@ -91,10 +91,16 @@ rackConfig:
                   ip: "" # Specify the IP address of the DUT here
                   password: ""
                   prompt: "#"
+
+            outbound:
+              download_url: "http://localhost:8000/" # Download location for the CPE device
+              httpProxy: # Local proxy if required
+              workspaceDirectory: "./logs/workspace" # Local working directory
+
             hdmiCECController:
-                        type: remote-cec-client
-                        vendor: "Pulse Eight"
-                        adaptor: /dev/ttyACM0 # Adaptor device entry
-                        address: "" # Needs to be be filled out with IP address
-                        username: "" # Needs to be filled out with login username
-                        password: '' # Needs to be filled out with login password
+              type: remote-cec-client
+              vendor: "Pulse Eight"
+              adaptor: /dev/ttyACM0
+              address: ""
+              username: ""
+              password: ""

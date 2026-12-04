@@ -46,9 +46,10 @@ The supplied setup file lists these L3 tests:
 
 | Component Repository | Enabled by Default |
 |----------------------|--------------------|
-| `rdk-halif-test-deepsleep_manager` | Yes |
-| `rdk-halif-test-tvsettings` |  Yes |
-| `rdk-halif-test-hdmi_cec` | Yes |
+| `rdk-halif-test-device_settings` | No |
+| `rdk-halif-test-deepsleep_manager` | No |
+| `rdk-halif-test-tvsettings` | No |
+| `rdk-halif-test-hdmi_cec` | No |
 
 ## Run L3 Tests using Python Automation
 
@@ -107,10 +108,12 @@ The platform must match the device configuration.
 | Console / Controller | Used By | Description |
 |----------------------|---------|-------------|
 | `default` | All | Default RAFT console. DeepSleep uses it to check whether the DUT is awake and to read the network interfaces. |
-| `ssh_hal_test` | HDMI-CEC, TV Settings | Runs the HAL test binary and copies the artifacts to the DUT. |
+| `ssh_hal_test` | Device Settings, TV Settings, HDMI-CEC | Runs the HAL test binary and copies the artifacts to the DUT. |
 | `ssh_hal_test_1` | DeepSleep | Runs the DeepSleep Manager HAL test binary and copies its artifacts. |
 | `ssh_hal_test_2` | DeepSleep | Runs the Power Manager HAL test binary and copies its artifacts. |
-| `ssh_player` | TV Settings | Plays the stream required by the test. |
+| `ssh_player` | Device Settings, TV Settings | Plays media streams required by the tests. |
+| `ssh_player_secondary` | Device Settings audio | Plays the secondary audio stream for mixer tests. |
+| `ssh_hal_test1` | Device Settings display | Additional HAL test session used by the display aspect-ratio test. |
 | `hdmiCECController` | HDMI-CEC | Host with a CEC adaptor that sends and monitors CEC messages. |
 
 RAFT selects the first console with `enabled: true` as the default session, and
@@ -121,6 +124,13 @@ missing, RAFT logs a message and returns the first console in the list instead.
 Several roles can then share one SSH session; for example, the DeepSleep and
 Power Manager binaries would run on the same session and interfere with each
 other.
+
+Device Settings L3 coverage includes Audio, CompositeIn, Display, Front Panel
+Display (FPD), HDMI-In, Host, VideoDevice and VideoPort. It uses
+`ssh_hal_test` for HAL commands and `ssh_player` for media playback. Audio mixer
+tests also use `ssh_player_secondary`; the display aspect-ratio test requests
+`ssh_hal_test1`. Configure these named sessions when enabling the corresponding
+tests so RAFT does not fall back to another console.
 
 The following example enables the HDMI-CEC and DeepSleep tests. Replace the
 placeholders with local values. Port `30033` is an example for a forwarded
@@ -175,6 +185,27 @@ rackConfig:
                   ip: "<DUT_IP>"
                   password: "<DUT_PASSWORD>"
                   prompt: "#"
+                - ssh_player:
+                  type: "ssh"
+                  port: "30033"
+                  username: "root"
+                  ip: "<DUT_IP>"
+                  password: "<DUT_PASSWORD>"
+                  prompt: "#"
+                - ssh_player_secondary:
+                  type: "ssh"
+                  port: "30033"
+                  username: "root"
+                  ip: "<DUT_IP>"
+                  password: "<DUT_PASSWORD>"
+                  prompt: "#"
+                - ssh_hal_test1:
+                  type: "ssh"
+                  port: "30033"
+                  username: "root"
+                  ip: "<DUT_IP>"
+                  password: "<DUT_PASSWORD>"
+                  prompt: "#"
             hdmiCECController:
               type: remote-cec-client
               vendor: "Pulse Eight"
@@ -197,7 +228,10 @@ For additional configuration options, refer to the
 - Set `target_directory` to a writable directory on the DUT.
 - Set `prompt` to match the DUT shell prompt.
 - Set `profile_type` to `sink` or `source`, according to the DUT.
+- Set `soc_vendor` to the DUT vendor expected by the player helper.
 - Keep `test.profile` unchanged unless the generated profile location changes.
+- Set `test.streams_download_url` to the host-reachable base URL for stream
+  assets used by Device Settings and TV Settings.
 
 ```yaml
 deviceConfig:
@@ -205,16 +239,23 @@ deviceConfig:
     platform: "<platform>"
     target_directory: "/tmp/"
     prompt: "#"
+    soc_vendor: "<soc_vendor>"
     all_wait_time: 2400
     wait_time: 320
     profile_type: "sink"
     test:
       profile: "../../../profiles/{profile_type}/unified_{profile_type}_hal_profile.yaml"
+      streams_download_url: "<HOST_REACHABLE_STREAMS_BASE_URL>"
 ```
 
 Unlike L1/L2, the L3 tests resolve the profile on the host. For this example,
 the tests read `profiles/sink/unified_sink_hal_profile.yaml` at the repository
 root, copy it to the DUT workspace and pass it to `run_hal_test.sh` with `-p`.
+Media tests download files from `test.streams_download_url` to the host, then
+copy them to the DUT; configure a writable `outbound.workspaceDirectory` in the
+rack config. Device Settings stream manifests use paths relative to their
+component-specific media directories, so the base URL must serve the expected
+asset tree.
 
 Each test uses its own workspace under `target_directory`:
 
@@ -243,7 +284,8 @@ Each name under `tests` must match a Python class defined in a module under
 `vts_hal_test_components/<repo>/host/tests`. These are class names, not the
 test case names registered in the HAL test binary.
 
-The following example runs the HDMI-CEC tests and the DeepSleep test:
+The following example runs one Device Settings Audio test, the HDMI-CEC tests
+and the DeepSleep test:
 
 ```yaml
 L3Tests:
@@ -259,6 +301,8 @@ L3Tests:
         name: "L3 deepsleep"
       3:
         name: "L3 hdmi cec"
+      4:
+        name: "L3 dsAudio"
 
   tests:
     - repo: rdk-halif-test-hdmi_cec
@@ -271,12 +315,33 @@ L3Tests:
       enabled: true
       tests:
         - deepsleep_test1_TriggerDeepsleep
+
+    - repo: rdk-halif-test-device_settings
+      enabled: true
+      tests:
+        - dsAudio_test01_EnableDisableAndVerifyAudioPortStatus
 ```
 
 Edit the supplied setup file in place. The component tests always read the
 `L3Tests.test` section from `host/tests/TestCases/vts_l3_test_setup.yaml`.
 
 ### Test Specific Prerequisites
+
+#### Device Settings
+
+- Device Settings is disabled by default in the supplied setup and includes
+  Audio, CompositeIn, Display, FPD, HDMI-In, Host, VideoDevice and VideoPort
+  tests. Select the classes to run in `vts_l3_test_setup.yaml`.
+- Configure `ssh_hal_test` and `ssh_player` for the DUT. The audio mixer tests
+  additionally require `ssh_player_secondary`; the display aspect-ratio test
+  requires `ssh_hal_test1`.
+- Set `soc_vendor` and `test.streams_download_url` in the device config. The
+  stream URL must serve the files listed in the relevant `*_L3_testSetup.yml`
+  manifests. Make sure `outbound.workspaceDirectory` is writable on the host
+  and `scp` is available for transfers to the DUT.
+- Some cases require physical audio/video inputs or interactive operator
+  confirmation. Connect the required equipment and run such cases in an
+  interactive terminal.
 
 #### HDMI-CEC
 
