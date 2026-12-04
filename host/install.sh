@@ -113,7 +113,7 @@ function setup_and_enable_venv() {
 mkdir -p "${TESTS_DIR}"
 setup_and_enable_venv
 
-clone_repo "https://github.com/rdkcentral/python_raft.git" "${RAFT_DIR}" "1.11.0" "in ./raft"
+clone_repo "https://github.com/rdkcentral/python_raft.git" "${RAFT_DIR}" "develop" "in ./raft"
 install_pip_requirements "${RAFT_DIR}/requirements.txt"
 
 clone_repo "https://github.com/rdkcentral/ut-raft.git" "${PLUGINS_FRAMEWORK_DIR}/ut_raft" "develop" "in ./raft/framework/plugins"
