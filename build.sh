@@ -523,7 +523,7 @@ configure_linux_target()
 # Select the correct target-specific build configuration before compilation.
 configure_target()
 {
-    export KCFLAGS="-DHALIF_UNIFIED"
+    export KCFLAGS="-DHALIF_UNIFIED -DNDEBUG"
 
     if [ "${TARGET}" = "arm" ]; then
         configure_arm_target

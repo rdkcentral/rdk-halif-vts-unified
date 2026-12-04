@@ -92,6 +92,15 @@ rackConfig:
                   password: ""
                   prompt: "#"
 
+              # - serial:
+              #     type: "serial"
+              #     port: "" #Com port for serial connection
+              #     baudRate: "" # Baud rate for serial connection
+              #     dataBits: "" # Data bits for serial connection
+              #     stopBits: "" # Stop bits for serial connection
+              #     parity: None # Parity for serial connection
+              #     FlowControl: None # Flow control for serial connection
+
             outbound:
               download_url: "http://localhost:8000/" # Download location for the CPE device
               httpProxy: # Local proxy if required

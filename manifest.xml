@@ -19,4 +19,6 @@
 <project name="rdk-halif-tvsettings" path="rdk-halif-tvsettings" revision="main" groups="hal"/>
 <project name="rdk-halif-test-tvsettings" path="rdk-halif-test-tvsettings" revision="develop" groups="test"/>
 
+<project name="rdk-halif-test-initial-setup" path="rdk-halif-test-initial-setup" revision="develop" groups="test"/>
+
 </manifest>
