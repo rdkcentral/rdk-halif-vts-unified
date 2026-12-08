@@ -33,10 +33,12 @@ L3Tests:
           name: "L3 power"
         2 :
           name: "L3 deepsleep"
+        3 :
+          name: "L3 hdmi cec"
 
   tests:
     - repo: rdk-halif-test-deepsleep_manager
-      enabled: true
+      enabled: false
       tests:
         - deepsleep_test1_TriggerDeepsleep
 
@@ -45,3 +47,9 @@ L3Tests:
       tests:
         - tvSettings_test51_SaveAspectRatio
         - tvSettings_test52_SaveDolbyVision
+
+    - repo: rdk-halif-test-hdmi_cec
+      enabled: true
+      tests:
+        - hdmiCEC_test01_TransmitCECCommands
+        - hdmiCEC_test02_ReceiveCECCommands

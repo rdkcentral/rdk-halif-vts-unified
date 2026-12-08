@@ -8,7 +8,7 @@
 <project name="rdk-halif-test-device_settings" path="rdk-halif-test-device_settings" revision="main" groups="test"/>
 
 <project name="rdk-halif-hdmi_cec" path="rdk-halif-hdmi_cec" revision="main" groups="hal"/>
-<project name="rdk-halif-test-hdmi_cec" path="rdk-halif-test-hdmi_cec" revision="main" groups="test"/>
+<project name="rdk-halif-test-hdmi_cec" path="rdk-halif-test-hdmi_cec" revision="develop" groups="test"/>
 
 <project name="rdk-halif-deepsleep_manager" path="rdk-halif-deepsleep_manager" revision="main" groups="hal"/>
 <project name="rdk-halif-test-deepsleep_manager" path="rdk-halif-test-deepsleep_manager" revision="develop" groups="test"/>
