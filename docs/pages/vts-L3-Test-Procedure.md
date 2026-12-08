@@ -185,6 +185,21 @@ rackConfig:
                   ip: "<DUT_IP>"
                   password: "<DUT_PASSWORD>"
                   prompt: "#"
+              - ssh_player:
+                  type: "ssh"
+                  port: "30033"
+                  username: "root"
+                  ip: "<DUT_IP>"
+                  password: "<DUT_PASSWORD>"
+                  prompt: "#"
+              - serial:
+                  type: "serial"
+                  port: "/dev/ttyUSB0"
+                  baudRate: "115200"
+                  dataBits: "8"
+                  stopBits: "1"
+                  parity: None
+                  FlowControl: None
             hdmiCECController:
               type: remote-cec-client
               vendor: "Pulse Eight"
