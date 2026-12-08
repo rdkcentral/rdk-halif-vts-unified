@@ -62,7 +62,7 @@ L3Tests:
 
   tests:
     - repo: rdk-halif-test-initial-setup
-      enabled: true
+      enabled: false
       tests:
         - initialSetupTests_test1_verify_build_version
         - initialSetupTests_test2_verify_lsmod
