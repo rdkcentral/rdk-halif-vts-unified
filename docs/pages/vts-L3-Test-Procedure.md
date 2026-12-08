@@ -46,9 +46,10 @@ The supplied setup file lists these L3 tests:
 
 | Component Repository | Enabled by Default |
 |----------------------|--------------------|
-| `rdk-halif-test-deepsleep_manager` | Yes |
-| `rdk-halif-test-tvsettings` |  Yes |
-| `rdk-halif-test-hdmi_cec` | Yes |
+| `rdk-halif-test-tvsettings` | No |
+| `rdk-halif-test-hdmi_cec` | No |
+| `rdk-halif-test-deepsleep_manager` | No |
+| `rdk-halif-test-rmf_audio_capture` | No |
 
 ## Run L3 Tests using Python Automation
 
@@ -64,8 +65,7 @@ Run the host commands in this guide from the repository root in a Linux shell.
      repository root. The build copies `build/bin/profiles` to this location.
    - `vts_hal_test_components/<repo>`, which contains the L3 test classes.
 2. Install Python 3 with virtual environment support and Git. The
-   [installation script](../../host/install.sh) clones RAFT and UT-RAFT over
-   SSH, so GitHub SSH access must be configured.
+   [installation script](../../host/install.sh) clones RAFT and UT-RAFT over https.
 3. Run the installation script:
 
    ```bash
@@ -92,7 +92,7 @@ Use the dependency revisions selected by `host/install.sh`.
 ### Update Configuration Files
 
 The L3 tests use the same rack and device configuration files as the
-[L1/L2 tests](./vts-l1-l2-test-procedure.md#update-configuration-files), but
+[L1/L2 tests](./vts-L1-L2-Test-Procedure.md#update-configuration-files), but
 require additional console sessions and controllers.
 
 #### Rack Configuration File
@@ -107,20 +107,30 @@ The platform must match the device configuration.
 | Console / Controller | Used By | Description |
 |----------------------|---------|-------------|
 | `default` | All | Default RAFT console. DeepSleep uses it to check whether the DUT is awake and to read the network interfaces. |
-| `ssh_hal_test` | HDMI-CEC, TV Settings | Runs the HAL test binary and copies the artifacts to the DUT. |
-| `ssh_hal_test_1` | DeepSleep | Runs the DeepSleep Manager HAL test binary and copies its artifacts. |
-| `ssh_hal_test_2` | DeepSleep | Runs the Power Manager HAL test binary and copies its artifacts. |
-| `ssh_player` | TV Settings | Plays the stream required by the test. |
+| `ssh_hal_test` | HDMI-CEC | HAL test session used by HDMI-CEC |
+| `ssh_hal_test_0` | Unified TV Settings, RMF Audio Capture | Runs the component HAL test menu. |
+| `ssh_hal_test_1` | Unified TV Settings, RMF Audio Capture, DeepSleep | Plays TV/RMF streams in unified mode; runs the DeepSleep Manager binary. |
+| `ssh_hal_test_2` | DeepSleep | Runs the Power Manager HAL test binary. |
+| `ssh_player` | Standalone TV Settings, RMF Audio Capture | Plays streams in component-local (non-unified) test configurations. |
 | `hdmiCECController` | HDMI-CEC | Host with a CEC adaptor that sends and monitors CEC messages. |
 
 RAFT selects the first console with `enabled: true` as the default session, and
 falls back to `default` if no console is enabled.
 
-Configure every console used by the enabled tests. If a requested console is
+Configure every console used by the enabled tests. TV Settings and RMF Audio
+Capture use `ssh_hal_test_0` for the HAL menu and `ssh_hal_test_1` for media
+playback in unified mode. DeepSleep uses `ssh_hal_test_1` and
+`ssh_hal_test_2`. HDMI-CEC uses `ssh_hal_test`. Keep these sessions distinct
+when running the corresponding tests. If a requested console is
 missing, RAFT logs a message and returns the first console in the list instead.
 Several roles can then share one SSH session; for example, the DeepSleep and
 Power Manager binaries would run on the same session and interfere with each
 other.
+
+TV Settings and RMF Audio Capture download media assets to the host before
+copying them to the DUT. Configure a writable `outbound.workspaceDirectory` in
+the rack configuration; an HTTP proxy is optional. `upload_url` is only needed
+for workflows that upload files from the DUT to an SFTP server.
 
 The following example enables the HDMI-CEC and DeepSleep tests. Replace the
 placeholders with local values. Port `30033` is an example for a forwarded
@@ -182,6 +192,9 @@ rackConfig:
               address: "<CEC_HOST_IP>"
               username: "<CEC_HOST_USER>"
               password: "<CEC_HOST_PASSWORD>"
+            outbound:
+              workspaceDirectory: "./logs/workspace"
+              httpProxy: ""
 ```
 
 The rack configuration is shared with the L1/L2 tests. Preserve the
@@ -197,7 +210,10 @@ For additional configuration options, refer to the
 - Set `target_directory` to a writable directory on the DUT.
 - Set `prompt` to match the DUT shell prompt.
 - Set `profile_type` to `sink` or `source`, according to the DUT.
+- Set `soc_vendor` to the DUT vendor expected by the player helper.
 - Keep `test.profile` unchanged unless the generated profile location changes.
+- Set `test.streams_download_url` to a host-reachable base URL for the media
+  assets required by the enabled component tests.
 
 ```yaml
 deviceConfig:
@@ -205,16 +221,25 @@ deviceConfig:
     platform: "<platform>"
     target_directory: "/tmp/"
     prompt: "#"
+    soc_vendor: "<soc_vendor>"
     all_wait_time: 2400
     wait_time: 320
     profile_type: "sink"
     test:
       profile: "../../../profiles/{profile_type}/unified_{profile_type}_hal_profile.yaml"
+      streams_download_url: "<HOST_REACHABLE_STREAMS_BASE_URL>"
 ```
 
 Unlike L1/L2, the L3 tests resolve the profile on the host. For this example,
 the tests read `profiles/sink/unified_sink_hal_profile.yaml` at the repository
 root, copy it to the DUT workspace and pass it to `run_hal_test.sh` with `-p`.
+Media files are downloaded by the host from `streams_download_url` into
+`outbound.workspaceDirectory`, then copied to the DUT with SCP. The host must
+be able to reach the URL; the DUT does not need direct access to the stream
+server. TV Settings uses the TV Settings stream set, while RMF Audio Capture
+uses the RMF Audio Capture stream set. The shared device configuration has one
+`streams_download_url`, so when both components are enabled, point it to a
+location containing both sets or change it to match the component being run.
 
 Each test uses its own workspace under `target_directory`:
 
@@ -278,6 +303,26 @@ Edit the supplied setup file in place. The component tests always read the
 
 ### Test Specific Prerequisites
 
+#### TV Settings
+
+- TV Settings is disabled by default and uses the `L3 tvSettings` suite.
+- Set `soc_vendor` and `test.streams_download_url` in the device configuration;
+  the URL must provide the video files listed in
+  `tvSettings_L3_testSetup.yml` (normally under a `streams` directory).
+- Ensure `outbound.workspaceDirectory` is writable on the host and that `scp`
+  is available. The framework downloads streams to the host first, then copies
+  them to the DUT.
+- Many TV Settings tests ask for manual Y/N confirmation. Run them
+  interactively and verify the requested picture or setting on the display.
+
+#### RMF Audio Capture
+
+- This repository is listed in the shared setup but is disabled by default.
+  Enable it in `vts_l3_test_setup.yaml` when the DUT supports RMF Audio Capture.
+- Point `test.streams_download_url` to the RMF Audio Capture media set
+  (normally under an `RMFAudioCapture` directory). The shared device config has
+  only one stream base URL
+
 #### HDMI-CEC
 
 - Connect a Pulse-Eight USB-CEC adaptor to a host that runs `cec-client`, and
@@ -311,7 +356,7 @@ To run the L3 tests in a Windows environment, follow these additional steps afte
 
 3. If running through VS code then ensure Git Bash is installed on your system (Required to run shell scripts) and choose Git Bash as the terminal type. Make sure `scp` (and `rsync`, if the DUT provides it) is available in the Git Bash `PATH`.
 
-4. Open the file located at `host/tests/raft/framework/plugins/ut_raft/interactive_shell.py`.
+4. Open the file located at `host/tests/raft/framework/plugins/ut_raft/interactiveShell.py`.
 
    - Comment out or remove the following import lines to avoid errors on Windows:
 

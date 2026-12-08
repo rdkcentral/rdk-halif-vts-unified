@@ -24,9 +24,12 @@ deviceConfig:
   cpe1:
     platform: "" # Specify the platform type here, e.g., "Panel",  make sure it matches the one in vts_rack_config.yml
     target_directory: "" # Specify the target directory here, e.g., "/opt/"
+    model:      ""
+    soc_vendor: ""
     prompt: "#"
     all_wait_time: 2400
     wait_time: 320
     profile_type: ""   # source or sink
     test:
       profile: "../../../profiles/{profile_type}/unified_{profile_type}_hal_profile.yaml"
+      streams_download_url: "" #URL path from which the streams are downloaded to the device
