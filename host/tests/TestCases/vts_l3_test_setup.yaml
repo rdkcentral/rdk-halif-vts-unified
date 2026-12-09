@@ -36,10 +36,28 @@ L3Tests:
         3 :
           name: "L3 hdmi cec"
         4 :
-          name: "L3 rmfAudioCapture"
+          name: "L3 dsAudio"
         5 :
-          name: "L3 tvSettings"
+          name: "L3 dsCompositeIn"
         6 :
+          name: "L3 dsDisplay"
+        7 :
+          name: "L3 Front Panel Functions"
+        8 :
+          name: "L3 dsHdmiIn"
+        9 :
+          name: "L3 dsHost"
+        10:
+          name: "L3 dsVideoDevice"
+        11:
+          name: "L3 dsVideoPort"
+        12:
+          name: "L3 rmfAudioCapture"
+        13:
+          name: "L3 tvSettings"
+        14:
+          name: "L3 rmfAudioCapture"
+        15 :
           name: "L3 initialSetup"
 
   tests:
@@ -51,6 +69,82 @@ L3Tests:
         - initialSetupTests_test3_verify_westeros
         - initialSetupTests_test4_verify_miracast_test
 
+    - repo: rdk-halif-test-device_settings
+      enabled: true
+      tests:
+        - dsAudio_test01_EnableDisableAndVerifyAudioPortStatus
+        - dsAudio_test02_PortConnectionStatus
+        - dsAudio_test03_MS12AudioCompression
+        - dsAudio_test04_MS12DialogueEnhancer
+        - dsAudio_test05_MS12DolbyVolume
+        - dsAudio_test06_MS12IntelligentEqualizer
+        - dsAudio_test07_MS12Volumeleveller
+        - dsAudio_test08_MS12BassEnhancer
+        - dsAudio_test09_MS12SurroundDecoder
+        - dsAudio_test10_MS12DRCMode
+        - dsAudio_test11_MS12SurroundVirtualizer
+        - dsAudio_test12_MS12MISteering
+        - dsAudio_test13_MS12GraphicEqualizer
+        - dsAudio_test14_MS12LEConfig
+        - dsAudio_test15_ARCPort
+        - dsAudio_test16_ARCSAD
+        - dsAudio_test17_OutputMode
+        - dsAudio_test18_AudioLevel
+        - dsAudio_test19_AudioGain
+        - dsAudio_test20_MuteUnMute
+        - dsAudio_test21_AudioDelay
+        - dsAudio_test22_AudioFormat
+        - dsAudio_test23_AssociateMix
+        - dsAudio_test24_PrimarySecondaryLanguage
+        - dsAudio_test25_AudioMix
+        - dsAudio_test26_MS12AudioProfiles
+        - dsCompositeIn_test1_VerifyConnect_Callback
+        - dsCompositeIn_test2_VerifyStatus_Callback
+        - dsCompositeIn_test3_ScaleAndVerify_Video
+        - dsCompositeIn_test4_VerifySignal_Callback
+        - dsCompositeIn_test5_VerifyVideoMode_Callback
+        - dsDisplay_test01_VerifyDisplayConnectCallBackTest
+        - dsDisplay_test02_TestVerifyDisplayEdid
+        - dsDisplay_test03_AspectRatioVerificationTest
+        - dsDisplay_test04_TestVerifyDisplayEdidBytes
+        - dsDisplay_test05_AVIContentTypeVerificationTest
+        - dsDisplay_test06_AVIScanInfoVerificationTest
+        - dsDisplay_test07_VerifyALLM_Mode
+        - dsFPD_test01_EnableDisableAndVerifyLEDIndicators
+        - dsFPD_test02_SetVerifyLEDIndicatorsBrightness
+        - dsFPD_test03_SetVerifyLEDIndicatorsBlink
+        - dsFPD_test04_SetVerifyLEDIndicatorsColor
+        - dsFPD_test05_SetVerifyFPPattern
+        - dsHdmiIn_test01_ConnectionCallback_Verify
+        - dsHdmiIn_test02_SignalChangeCallback_Verify
+        - dsHdmiIn_test03_PortStatusCallback_Verify
+        - dsHdmiIn_test04_VideoModeChangeCallback_Verify
+        - dsHdmiIn_test05_AllmChangeCallback_Verify
+        - dsHdmiIn_test06_AVlatencyCallback_Verify
+        - dsHdmiIn_test07_AVIChangeCallback_Verify
+        - dsHdmiIn_test08_SelectPortAndVerifyPortStatus
+        - dsHdmiIn_test09_ScaleVideoAndVerify
+        - dsHdmiIn_test10_ZoomModeAndVerify
+        - dsHdmiIn_test11_GetEDIDInfo_Verify
+        - dsHdmiIn_test12_GetSpdInfo_Verify
+        - dsHdmiIn_test13_SetAndGetEDIDVersion
+        - dsHdmiIn_test14_SetEDID2ALLMSupport
+        - dsHdmiIn_test15_SetGetVrrStatusAndCallback
+        - dsHost_test1_VerifyTemperature
+        - dsVideoDevice_test1_FrameratePreChangePostChangeCallback_Verify
+        - dsVideoDevice_test2_SetAndGetZoomMode
+        - dsVideoDevice_test3_SetDisplayFramerate
+        - dsVideoDevice_test4_SetAndGetFRFMode
+        - dsVideoPort_test1_VerifyVideoContent_Format_Callback
+        - dsVideoPort_test2_EnableDisableAndVerifyPortStatus
+        - dsVideoPort_test3_VerifyHDCP_Version
+        - dsVideoPort_test4_VerifyResolution
+        - dsVideoPort_test5_VerifyHDCP_Callback
+        - dsVideoPort_test6_VerifyVideoContentFormats
+        - dsVideoPort_test7_ResetToSDRMode
+        - dsVideoPort_test8_VerifyColorDepth
+        - dsVideoPort_test9_VerifyBackgroundColor
+             
     - repo: rdk-halif-test-tvsettings
       enabled: false
       tests:

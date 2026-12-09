@@ -106,10 +106,10 @@ rackConfig:
               httpProxy: # Local proxy if required
               workspaceDirectory: "./logs/workspace" # Local working directory
 
-            # hdmiCECController:
-            #             type: remote-cec-client
-            #             vendor: "Pulse Eight"
-            #             adaptor: /dev/ttyACM0 # Adaptor device entry
-            #             address: "10.242.30.151" # Needs to be be filled out with IP address
-            #             username: "" # Needs to be filled out with login username
-            #             password: 'sky_1234' # Needs to be filled out with login password
+            hdmiCECController:
+              type: remote-cec-client
+              vendor: "Pulse Eight"
+              adaptor: /dev/ttyACM0
+              address: ""
+              username: ""
+              password: ""
