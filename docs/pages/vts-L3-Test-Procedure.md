@@ -50,6 +50,7 @@ The supplied setup file lists these L3 tests:
 | `rdk-halif-test-hdmi_cec` | No |
 | `rdk-halif-test-deepsleep_manager` | No |
 | `rdk-halif-test-rmf_audio_capture` | No |
+| `rdk-halif-test-device_settings` | No |
 
 ## Run L3 Tests using Python Automation
 

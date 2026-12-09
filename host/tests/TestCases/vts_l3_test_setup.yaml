@@ -58,8 +58,6 @@ L3Tests:
         14:
           name: "L3 rmfAudioCapture"
         15 :
-          name: "L3 tvSettings"
-        16 :
           name: "L3 initialSetup"
 
   tests:
@@ -70,12 +68,6 @@ L3Tests:
         - initialSetupTests_test2_verify_lsmod
         - initialSetupTests_test3_verify_westeros
         - initialSetupTests_test4_verify_miracast_test
-
-    - repo: rdk-halif-test-hdmi_cec
-      enabled: false
-      tests:
-        - hdmiCEC_test01_TransmitCECCommands
-        - hdmiCEC_test02_ReceiveCECCommands
 
     - repo: rdk-halif-test-device_settings
       enabled: true
@@ -152,13 +144,7 @@ L3Tests:
         - dsVideoPort_test7_ResetToSDRMode
         - dsVideoPort_test8_VerifyColorDepth
         - dsVideoPort_test9_VerifyBackgroundColor
-          
-    - repo: rdk-halif-test-rmf_audio_capture
-      enabled: false
-      tests:
-        - rmfAudio_test01_primaryDataCapture
-        - rmfAudio_test02_primaryJitterTest
-    
+             
     - repo: rdk-halif-test-tvsettings
       enabled: false
       tests:
@@ -218,14 +204,6 @@ L3Tests:
         - tvSettings_test54_SaveCMS
         - tvSettings_test55_SaveGammaTable
         - tvSettings_test56_SaveDvTmaxValue
-
-    - repo: rdk-halif-test-initial-setup
-      enabled: false
-      tests:
-        - initialSetupTests_test1_verify_build_version
-        - initialSetupTests_test2_verify_lsmod
-        - initialSetupTests_test3_verify_westeros
-        - initialSetupTests_test4_verify_miracast_tests
 
     - repo: rdk-halif-test-hdmi_cec
       enabled: false
