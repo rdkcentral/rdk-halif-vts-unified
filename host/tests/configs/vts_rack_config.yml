@@ -92,24 +92,25 @@ rackConfig:
                   password: ""
                   prompt: "#"
 
-              # - serial:
-              #     type: "serial"
-              #     port: "" #Com port for serial connection
-              #     baudRate: "" # Baud rate for serial connection
-              #     dataBits: "" # Data bits for serial connection
-              #     stopBits: "" # Stop bits for serial connection
-              #     parity: None # Parity for serial connection
-              #     FlowControl: None # Flow control for serial connection
+              - serial:
+                  enabled: false
+                  type: "serial"
+                  port: "" #Com port for serial connection
+                  baudRate: "" # Baud rate for serial connection
+                  dataBits: "" # Data bits for serial connection
+                  stopBits: "" # Stop bits for serial connection
+                  parity: None # Parity for serial connection
+                  FlowControl: None # Flow control for serial connection
 
             outbound:
               download_url: "http://localhost:8000/" # Download location for the CPE device
               httpProxy: # Local proxy if required
               workspaceDirectory: "./logs/workspace" # Local working directory
 
-            hdmiCECController:
-              type: remote-cec-client
-              vendor: "Pulse Eight"
-              adaptor: /dev/ttyACM0
-              address: ""
-              username: ""
-              password: ""
+            # hdmiCECController:
+            #   type: remote-cec-client
+            #   vendor: "Pulse Eight"
+            #   adaptor: /dev/ttyACM0 # Adaptor device entry
+            #   address: "" # Needs to be be filled out with IP address
+            #   username: "" # Needs to be filled out with login username
+            #   password: '' # Needs to be filled out with login password

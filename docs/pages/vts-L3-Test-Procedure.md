@@ -46,11 +46,16 @@ The supplied setup file lists these L3 tests:
 
 | Component Repository | Enabled by Default |
 |----------------------|--------------------|
+| `rdk-halif-test-initial-setup` | No |
 | `rdk-halif-test-tvsettings` | No |
 | `rdk-halif-test-hdmi_cec` | No |
 | `rdk-halif-test-deepsleep_manager` | No |
 | `rdk-halif-test-rmf_audio_capture` | No |
 | `rdk-halif-test-device_settings` | No |
+
+The Initial Setup tests are basic DUT sanity checks (build version, `lsmod`,
+Westeros and Miracast). They run commands directly on DUT consoles and do not
+use the HAL test binary.
 
 ## Run L3 Tests using Python Automation
 
@@ -108,11 +113,12 @@ The platform must match the device configuration.
 | Console / Controller | Used By | Description |
 |----------------------|---------|-------------|
 | `default` | All | Default RAFT console. DeepSleep uses it to check whether the DUT is awake and to read the network interfaces. |
-| `ssh_hal_test` | HDMI-CEC | HAL test session used by HDMI-CEC |
+| `ssh_hal_test` | HDMI-CEC, Initial Setup | HAL test session used by HDMI-CEC; runs the Initial Setup `lsmod` and Miracast commands. |
 | `ssh_hal_test_0` | Unified TV Settings, RMF Audio Capture | Runs the component HAL test menu. |
 | `ssh_hal_test_1` | Unified TV Settings, RMF Audio Capture, DeepSleep | Plays TV/RMF streams in unified mode; runs the DeepSleep Manager binary. |
 | `ssh_hal_test_2` | DeepSleep | Runs the Power Manager HAL test binary. |
-| `ssh_player` | Standalone TV Settings, RMF Audio Capture | Plays streams in component-local (non-unified) test configurations. |
+| `ssh_player` | TV Settings, RMF Audio Capture, Initial Setup | Plays streams in test configurations; runs `westeros_test` for Initial Setup. |
+| `serial` | Initial Setup | Serial console used to read the build version. |
 | `hdmiCECController` | HDMI-CEC | Host with a CEC adaptor that sends and monitors CEC messages. |
 
 RAFT selects the first console with `enabled: true` as the default session, and
@@ -121,7 +127,8 @@ falls back to `default` if no console is enabled.
 Configure every console used by the enabled tests. TV Settings and RMF Audio
 Capture use `ssh_hal_test_0` for the HAL menu and `ssh_hal_test_1` for media
 playback in unified mode. DeepSleep uses `ssh_hal_test_1` and
-`ssh_hal_test_2`. HDMI-CEC uses `ssh_hal_test`. Keep these sessions distinct
+`ssh_hal_test_2`. HDMI-CEC uses `ssh_hal_test`. Initial Setup uses `serial`,
+`ssh_hal_test` and `ssh_player`. Keep these sessions distinct
 when running the corresponding tests. If a requested console is
 missing, RAFT logs a message and returns the first console in the list instead.
 Several roles can then share one SSH session; for example, the DeepSleep and
@@ -246,7 +253,9 @@ For additional configuration options, refer to the
 - Set `target_directory` to a writable directory on the DUT.
 - Set `prompt` to match the DUT shell prompt.
 - Set `profile_type` to `sink` or `source`, according to the DUT.
-- Set `soc_vendor` to the DUT vendor expected by the player helper.
+- Set `soc_vendor` to the DUT vendor expected by the player helper. The
+  Initial Setup Miracast test also uses it to select commands from
+  `miracast_Config.yml`.
 - Keep `test.profile` unchanged unless the generated profile location changes.
 - Set `test.streams_download_url` to a host-reachable base URL for the media
   assets required by the enabled component tests.
@@ -284,6 +293,7 @@ Each test uses its own workspace under `target_directory`:
 | HDMI-CEC, RMFAudioCapture, Device Settings, TV Settings | `<target_directory>/VTS` |
 | DeepSleep Manager | `<target_directory>/deepsleepmanager` |
 | Power Manager (used by the DeepSleep test) | `<target_directory>/power` |
+| Initial Setup | None; no artifacts are copied to the DUT |
 
 #### L3 Test Setup Configuration File
 
@@ -346,6 +356,32 @@ Edit the supplied setup file in place. The component tests always read the
 `L3Tests.test` section from `host/tests/TestCases/vts_l3_test_setup.yaml`.
 
 ### Test Specific Prerequisites
+
+#### Initial Setup
+
+- Initial Setup is disabled by default. Its test classes are under
+  `vts_hal_test_components/rdk-halif-test-initial-setup/host/tests/L3_TestCases`.
+  The `L3Tests.test` artifacts and suites are not used by these tests.
+- Several steps prompt the operator, so run these tests interactively.
+
+| Test Class | Console | Description |
+|------------|---------|-------------|
+| `initialSetupTests_test1_verify_build_version` | `serial` | Runs `cat /version.txt` and prompts for the expected build version. The test fails if the output does not contain the entered value. |
+| `initialSetupTests_test2_verify_lsmod` | `ssh_hal_test` | Runs `lsmod` and checks for the `Module Size Used by` header. |
+| `initialSetupTests_test3_verify_westeros` | `ssh_player` | Starts `westeros_test` and asks whether a triangle is visible on the HDMI output. Requires a connected display and a valid `soc_vendor`. |
+| `initialSetupTests_test4_verify_miracast_test` | `ssh_hal_test` | Starts Wi-Fi P2P with the commands for `soc_vendor` in `miracast_Config.yml`, then asks whether the DUT is listed as a cast target on a mobile device. |
+
+- Build version: connect the DUT serial port to the host and configure the
+  `serial` console in the rack configuration. Do not set `enabled: false` on it;
+  disabled or missing consoles fall back to the first configured console.
+- Miracast: the DUT must support P2P and `wlan0` must have an IP address
+  before the test starts. Connect a mobile device with Cast enabled to the same
+  Wi-Fi network. `miracast_Config.yml` provides commands for `realtek` and
+  `amlogic`; add an entry for any other SoC vendor. Refer to the
+  [Initial Setup README](../../vts_hal_test_components/rdk-halif-test-initial-setup/README.md#test-setup-connections)
+  for an example Wi-Fi configuration.
+- To skip these tests, set `enabled: false` for `rdk-halif-test-initial-setup`
+  in `vts_l3_test_setup.yaml`.
 
 #### Device Settings
 
