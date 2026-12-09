@@ -145,7 +145,7 @@ L3Tests:
         - dsVideoPort_test7_ResetToSDRMode
         - dsVideoPort_test8_VerifyColorDepth
         - dsVideoPort_test9_VerifyBackgroundColor
-	
+          
     - repo: rdk-halif-test-rmf_audio_capture
       enabled: false
       tests:

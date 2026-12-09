@@ -185,21 +185,21 @@ rackConfig:
                   ip: "<DUT_IP>"
                   password: "<DUT_PASSWORD>"
                   prompt: "#"
-                - ssh_player:
+              - ssh_player:
                   type: "ssh"
                   port: "30033"
                   username: "root"
                   ip: "<DUT_IP>"
                   password: "<DUT_PASSWORD>"
                   prompt: "#"
-                - ssh_player_secondary:
+              - ssh_player_secondary:
                   type: "ssh"
                   port: "30033"
                   username: "root"
                   ip: "<DUT_IP>"
                   password: "<DUT_PASSWORD>"
                   prompt: "#"
-                - ssh_hal_test1:
+              - ssh_hal_test1:
                   type: "ssh"
                   port: "30033"
                   username: "root"
