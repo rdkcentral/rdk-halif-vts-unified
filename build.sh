@@ -523,7 +523,7 @@ configure_linux_target()
 # Select the correct target-specific build configuration before compilation.
 configure_target()
 {
-    export KCFLAGS="-DHALIF_UNIFIED"
+    export KCFLAGS="-DHALIF_UNIFIED -DNDEBUG"
 
     if [ "${TARGET}" = "arm" ]; then
         configure_arm_target
@@ -951,7 +951,7 @@ if [ \${#PROFILE_FILES[@]} -eq 0 ]; then
     exit 1
 fi
 
-export LD_LIBRARY_PATH="/usr/lib:/lib:\${RUN_DIR}/lib:\${RUN_DIR}\${LD_LIBRARY_PATH:+:\$LD_LIBRARY_PATH}"
+export LD_LIBRARY_PATH="/usr/lib:/lib:\${RUN_DIR}:\${RUN_DIR}/lib\${LD_LIBRARY_PATH:+:\$LD_LIBRARY_PATH}"
 
 echo "Using Profiles:"
 printf '%s\n' "\${PROFILE_FILES[@]}"

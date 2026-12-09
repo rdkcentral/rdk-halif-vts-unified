@@ -269,7 +269,7 @@ The archive is created only when `build/bin/hal_test` exists and is executable.
 # L1/L2 Test Execution
 
 For manual execution and Python automation setup, see the
-[VTS L1 L2 Test Procedure](docs/pages/vts-l1-l2-test-procedure.md).
+[VTS L1 L2 Test Procedure](docs/pages/vts-L1-L2-Test-Procedure.md).
 
 Deploy package:
 
