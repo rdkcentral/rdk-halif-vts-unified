@@ -244,7 +244,7 @@ class VTSTestHelperClass(utHelperClass):
                 test_case,
                 prompt,
                 wait_time,
-                False
+                True
             )
 
             if (
@@ -263,7 +263,7 @@ class VTSTestHelperClass(utHelperClass):
                 continue
 
             outputs.append(output)
-            result = ut_menu.collect_results(output, True)
+            result = ut_menu.collect_results(output, False)
             result = result if result is not None else False
             results.append(result)
 
