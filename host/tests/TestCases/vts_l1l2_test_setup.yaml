@@ -188,9 +188,13 @@ VTS:
         - dsAudioEnableARC_pos
         - dsAudioEnableARC_neg
       3:
-        name: '[L2 dsAudio - Source]'
+        name:
+          sink: '[L2 dsAudio - Sink]'
+          source: '[L2 dsAudio - Source]'
         tests:
         - EnableDisableVerifyPortStatus
+        - name: CheckHeadphoneConnectionStatus
+          profile: sink
         - GetAndVerifyMS12Capabilities
         - SetAndGetAudioCompression
         - SetAndGetDialogEnhancement
@@ -206,9 +210,21 @@ VTS:
         - EnableDisableAndRetrieveLEConfig
         - CheckMS12DecodeSupport
         - CheckMS11DecodeSupport
+        - name: VerifyMS12AudioProfiles
+          profile: sink
+        - name: SetAndGetMS12AudioProfile
+          profile: sink
         - SetAndGetStereoMode
+        - name: SetAndGetStereoAuto
+          profile: sink
+        - name: SetAndGetAudioGain
+          profile: sink
+        - name: SetAndGetAudioLevel
+          profile: sink
         - AudioMuteVerification
         - SetAndGetAudioDelay
+        - name: VerifyAtmosCapabilities
+          profile: sink
         - GetAudioCapabilities
         - EnableDisableRetrieveAudioMixing
         - AudioPortControl
@@ -261,9 +277,16 @@ VTS:
         - dsRegisterDisplayEventCB_pos
         - dsRegisterDisplayEventCB_neg
       7:
-        name: '[L2 dsDisplay Sink]'
+        name:
+          sink: '[L2 dsDisplay Sink]'
+          source: '[L2 dsDisplay Source ]'
         tests:
-        - RetrieveAndValidateEDID_sink
+        - name: RetrieveAndValidateEDID_sink
+          profile: sink
+        - name: TestDefaultAspectRatio_src
+          profile: source
+        - name: SetAndGetAVIContentType_src
+          profile: source
       8:
         name: '[L1 dsFPD]'
         tests:
@@ -302,7 +325,9 @@ VTS:
         - SetFPstateON_SingleColor
         - VerifyLEDTransitions
       10:
-        name: '[L1 dsHdmiIn - Source]'
+        name:
+          sink: '[L1 dsHdmiIn - Sink]'
+          source: '[L1 dsHdmiIn - Source]'
         tests:
         - dsHdmiInInit_pos
         - dsHdmiInTerm_pos
@@ -331,17 +356,81 @@ VTS:
         - dsHdmiInAllmChangeCB_neg
         - dsHdmiInAVLatChangeCB_neg
         - dsHdmiInAviContTypeCB_neg
+        - name: dsHdmiInVRRChangeCB_pos
+          profile: sink
+        - name: dsHdmiInVRRChangeCB_neg
+          profile: sink
         - dsHdmiInGetStatus_neg
         - dsHdmiInSelZoomMode_pos
         - dsHdmiInSelZoomMode_neg
+        - name: dsIsHdmiARCPort_pos
+          profile: sink
+        - name: dsGetEDIDBytesInfo_pos
+          profile: sink
+        - name: dsGetHDMISPDInfo_pos
+          profile: sink
+        - name: dsSetEdidVersion_pos
+          profile: sink
+        - name: dsGetEdidVersion_pos
+          profile: sink
+        - name: dsGetAllmStatus_pos
+          profile: sink
+        - name: dsGetGameFeaturesList_pos
+          profile: sink
+        - name: dsGetAVLatency_pos
+          profile: sink
+        - name: dsSetEdid2AllmSupport_pos
+          profile: sink
+        - name: dsGetEDIDBytesInfo_neg
+          profile: sink
+        - name: dsGetHDMISPDInfo_neg
+          profile: sink
+        - name: dsSetEdidVersion_neg
+          profile: sink
+        - name: dsGetEdidVersion_neg
+          profile: sink
+        - name: dsGetAllmStatus_neg
+          profile: sink
+        - name: dsGetGameFeaturesList_neg
+          profile: sink
+        - name: dsGetAVLatency_neg
+          profile: sink
+        - name: dsSetEdid2AllmSupport_neg
+          profile: sink
+        - name: dsIsHdmiARCPort_neg
+          profile: sink
         - dsGetHdmiVersion_pos
         - dsGetHdmiVersion_neg
+        - name: dsGetHdmiVRRSupport_pos
+          profile: sink
+        - name: dsGetHdmiVRRSupport_neg
+          profile: sink
+        - name: dsSetVRRSupport_pos
+          profile: sink
+        - name: dsSetVRRSupport_neg
+          profile: sink
+        - name: dsGetVRRStatus_pos
+          profile: sink
+        - name: dsGetVRRStatus_neg
+          profile: sink
       11:
-        name: '[L2 dsHdmiIn - Source]'
+        name:
+          sink: '[L2 dsHdmiIn - Sink]'
+          source: '[L2 dsHdmiIn - Source]'
         tests:
         - GetNumberOfInputs
         - GetStatus
         - VerifyHdmiInputPortStatus
+        - name: VerifyHdmiArcPort_sink
+          profile: sink
+        - name: SetGetEdidVer_EdidLength_sink
+          profile: sink
+        - name: GetGameFeaturesList_sink
+          profile: sink
+        - name: GetHdmiVersionValidate_sink
+          profile: sink
+        - name: SetGetHdmiVRRSupport_sink
+          profile: sink
       12:
         name: '[L1 dsHost]'
         tests:
@@ -356,11 +445,14 @@ VTS:
         - dsGetHostEDID_L1_positive
         - dsGetHostEDID_L1_negative
       13:
-        name: '[L2 dsHost - Source]'
+        name:
+          sink: '[L2 dsHost - Sink]'
+          source: '[L2 dsHost - Source]'
         tests:
         - L2_GetCPUTemperature
         - L2_GetAndVerifySocID
-        - L2_ValidateHostEDID
+        - name: L2_ValidateHostEDID
+          profile: sink
       14:
         name: '[L1 dsVideoDevice]'
         tests:
@@ -395,12 +487,20 @@ VTS:
         - dsGetDFC_negative
         - dsForceDisableHDR_negative
       15:
-        name: '[L2 dsVideoDevice - Sink]'
+        name:
+          sink: '[L2 dsVideoDevice - Sink]'
+          source: '[L2 dsVideoDevice - Source]'
         tests:
         - GetHDRCapabilities
         - GetSupportedVideoCodingFormats
-        - SetAndVerifyDisplayframerate
-        - SetAndVerifyFRFMode
+        - name: SetAndVerifyDisplayframerate
+          profile: sink
+        - name: SetAndVerifyFRFMode
+          profile: sink
+        - name: SetAndGetDFC
+          profile: source
+        - name: GetVideoCodecInfo
+          profile: source
       16:
         name: '[L1 dsVideoPort]'
         tests:
@@ -483,7 +583,9 @@ VTS:
         - dsSetPreferredColorDepth_pos
         - dsSetPreferredColorDepth_neg
       17:
-        name: '[L2 dsVideoPort - Source]'
+        name:
+          sink: '[L2 dsVideoPort - Sink]'
+          source: '[L2 dsVideoPort - Source]'
         tests:
         - EnableDisabledVideoPorts
         - VerifyDisplayAndPortStatus
@@ -497,11 +599,16 @@ VTS:
         - GetColorDepth
         - GetQuantizationRange
         - GetMatrixCoefficients
-        - SetAndGetResolution_src
-        - SetAndGetPreferredColorDepth_src
-        - CheckColorDepthCapb_src
+        - name: SetAndGetResolution_src
+          profile: source
+        - name: SetAndGetPreferredColorDepth_src
+          profile: source
+        - name: CheckColorDepthCapb_src
+          profile: source
       18:
-        name: '[L1 HDMI CEC Source Test Case]'
+        name:
+          sink: '[L1 HDMI CEC SINK TestCase]'
+          source: '[L1 HDMI CEC Source TestCase]'
         tests:
         - getLogicalAddress_Positive
         - getLogicalAddress_negative
@@ -520,19 +627,25 @@ VTS:
         - removeLogicalAddress_Positive
         - removeLogicalAddress_negative
       19:
-        name: '[L2 HDMICEC Sink Test Case] '
+        name:
+          sink: '[L2 HDMICEC Sink Test Case] '
+          source: '[L2 HDMICEC Source Test Case]'
         tests:
-        - L2_GetDefaultLogicalAddress_Sink
-        - L2_AddAndGetLogicalAddress_Sink
-        - L2_RemoveLogicalAddress_Sink
-        - L2_BroadcastHdmiCecCommand_Sink
-        - L2_VerifyPhysicalAddress_Sink
-        - L2_TransmitCECCommand_Sink
+        - name: L2_GetDefaultLogicalAddress_Sink
+          profile: sink
+        - name: L2_AddAndGetLogicalAddress_Sink
+          profile: sink
+        - name: L2_RemoveLogicalAddress_Sink
+          profile: sink
+        - name: L2_BroadcastHdmiCecCommand_Sink
+          profile: sink
+        - name: L2_VerifyPhysicalAddress_Sink
+          profile: sink
+        - name: L2_TransmitCECCommand_Sink
+          profile: sink
+        - name: L2_LogicalAddressUnavailability
+          profile: source
       20:
-        name: '[L2 HDMICEC Source Test Case]'
-        tests:
-        - L2_LogicalAddressUnavailability
-      21:
         name: '[L1 plat_power]'
         tests:
         - PLAT_INIT_pos
@@ -547,12 +660,12 @@ VTS:
         - PLAT_SetWakeupSrc_neg
         - PLAT_GetWakeupSrc_pos
         - PLAT_GetWakeupSrc_neg
-      22:
+      21:
         name: '[L2 plat_power]'
         tests:
         - L2_SetAndGetPowerState
         - L2_SetAndGetWakeupSrc
-      23:
+      22:
         name: '[L1 rmfAudioCapture]'
         tests:
         - RMF_Open_Type_primary_L1_pos
@@ -573,14 +686,15 @@ VTS:
         - RMF_GetCurrentSettings_L1_neg
         - RMF_Open_Type_auxiliary_L1_pos
         - RMF_Open_Type_auxiliary_L1_neg
-      24:
+      23:
         name: '[L2 rmfAudioCapture]'
         tests:
         - l2_rmf_primary_data_check
         - l2_rmf_auxiliary_data_check
         - l2_rmf_combined_data_check
-      25:
+      24:
         name: '[L1 tvSettings]'
+        profile: "sink"
         tests:
         - TvInit_pos
         - TvInit_neg
@@ -816,8 +930,9 @@ VTS:
         - RegisterVideoResChangeCB_neg
         - RegisterVideoFrmRateChangeCB_pos
         - RegisterVideoFrmRateChangeCB_neg
-      26:
+      25:
         name: '[L2 tvSettings]'
+        profile: "sink"
         tests:
         - GetSupportedVideoFormats
         - GetCurrentVdoFmt_NoVdoPlyback

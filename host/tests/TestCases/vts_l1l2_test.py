@@ -21,6 +21,7 @@
 #* *****************************************************************************
  
 import os
+import re
 import sys
  
 dir_path = os.path.dirname(os.path.realpath(__file__))
@@ -43,6 +44,46 @@ class L1L2TestClass(VTSTestHelperClass):
             log=log,
         )
  
+    def applies_to_profile(self, profile) -> bool:
+        """True if a 'profile' value ("sink", "source", "common" or empty) applies to the configured profile_type."""
+        profile = str(profile or "common").strip().lower()
+        return not self.profile_type or profile in ("common", self.profile_type)
+
+    def resolve_suite(self, suite: dict):
+        """
+        Resolve a setup suite entry for the configured profile_type (sink/source).
+
+        'name' is either a string or a per-profile map, e.g. {sink: '[L2 dsAudio - Sink]', source: '[L2 dsAudio - Source]'}.
+        A string name uses the suite's optional 'profile' key, otherwise 'Sink'/'Source' in the name
+        decides; names with neither are common.
+        Each test is either a string (common) or {name: <test>, profile: sink|source}.
+
+        Returns:
+            tuple: (suite_name, tests) where tests is None when not listed (run all),
+                   or (None, None) when the suite does not apply to this profile.
+        """
+        name = suite.get("name", "")
+        if isinstance(name, dict):
+            name = name.get(self.profile_type)
+            if not name:
+                return None, None
+        else:
+            profile = suite.get("profile")
+            if not profile:
+                match = re.search(r"\b(sink|source)\b", name, re.IGNORECASE)
+                profile = match.group(1) if match else "common"
+            if not self.applies_to_profile(profile):
+                return None, None
+
+        tests = suite.get("tests")
+        if tests:
+            tests = [
+                t["name"] if isinstance(t, dict) else t
+                for t in tests
+                if not isinstance(t, dict) or self.applies_to_profile(t.get("profile"))
+            ]
+        return name, tests
+
     def testFunction(self) -> bool:
         """Main executor filtering only L1/L2 suites from setup and running them."""
         if not self.test_prepare_function():
@@ -57,18 +98,32 @@ class L1L2TestClass(VTSTestHelperClass):
             ut_menu.start()
  
         test_suites = self.test_setup.fields.get("test", {}).get("suites", {})
+
+        # logModule.testStart() resets the step counters, so keep a running total across suites
+        totals = {"totalSteps": 0, "totalStepsPassed": 0, "totalStepsFailed": 0, "totalStepsSkipped": 0}
+        failed_steps = {"": ""}
  
         for suite_key, suite in test_suites.items():
-            suite_name = suite.get("name", "")
+            suite_name, test_cases = self.resolve_suite(suite)
+            if suite_name is None:
+                self.log.info(f"Skipping suite [{suite_key}]: not applicable to profile_type [{self.profile_type}]")
+                continue
+
             if not (suite_name.startswith("[L1 ") or suite_name.startswith("[L2 ")):
                 continue
- 
-            test_cases = suite.get("tests")
+
+            if test_cases == []:
+                self.log.info(f"Skipping {suite_name}: no test cases for profile_type [{self.profile_type}]")
+                continue
+
             # If no test_cases listed in setup, default to run ALL from catalog
             if not test_cases:
                 self.log.info(f"No test_cases in setup for {suite_name}; defaulting to ALL from catalog")
                 test_cases = ["all"]
  
+            # One test entry per suite; each test case is logged as a step within it
+            self.log.testStart(suite_name, suite_name)
+
             if len(test_cases) == 1 and test_cases[0] == "all":
                 self.log.stepStart(f"Test Suite: {suite_name} Run all Test cases")
                 result = self.run_all(suite_name, use_all_wait_time=False)
@@ -76,12 +131,23 @@ class L1L2TestClass(VTSTestHelperClass):
                 self.log.stepResult(result, f"Test Suite: {suite_name} Run all Test cases")
             else:
                 for tc in test_cases:
-                    self.log.testStart(suite_name, tc)
                     self.log.stepStart(f"Test Suite: {suite_name} Test Case: {tc}")
                     result = self.runTest(suite_name, tc, use_all_wait_time=False)
                     final_result = final_result and bool(result)
                     self.log.stepResult(result, f"Test Suite: {suite_name} Test Case: {tc}")
-                    self.log.testResult(f'{suite_name} Finished')
+
+            self.log.testResult(f'{suite_name} Finished')
+
+            for key in totals:
+                totals[key] += getattr(self.log, key)
+            for step, message in self.log.failedSteps.items():
+                if step != "":
+                    failed_steps[f"{suite_name} [{step}]"] = message
+
+        # Restore the aggregate so the overall test result reflects every suite
+        for key, value in totals.items():
+            setattr(self.log, key, value)
+        self.log.failedSteps = failed_steps
  
         # Stop UT menu
         for i, ut_menu in enumerate(self.ut_menu):
@@ -94,6 +160,7 @@ class L1L2TestClass(VTSTestHelperClass):
  
 if __name__ == "__main__":
     summaryLogName = os.path.splitext(os.path.basename(__file__))[0] + "_summary"
-    summaryLog = logModule("L1L2Test", level=logModule.INFO)
+    # Must not share the test's logger name, otherwise python's logging reuses it and every line is printed twice
+    summaryLog = logModule(summaryLogName, level=logModule.INFO)
     test = L1L2TestClass(summaryLog)
     test.run(False)
