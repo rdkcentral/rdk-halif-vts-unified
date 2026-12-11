@@ -59,7 +59,8 @@ class L1L2TestClass(VTSTestHelperClass):
         Each test is either a string (common) or {name: <test>, profile: sink|source}.
 
         Returns:
-            tuple: (suite_name, tests) where tests is None when not listed (run all),
+            tuple: (suite_name, tests) where tests is None when not listed or empty (run all),
+                   [] when every listed test is filtered out for this profile,
                    or (None, None) when the suite does not apply to this profile.
         """
         name = suite.get("name", "")
@@ -75,7 +76,8 @@ class L1L2TestClass(VTSTestHelperClass):
             if not self.applies_to_profile(profile):
                 return None, None
 
-        tests = suite.get("tests")
+        # An unlisted or empty 'tests' means run all; [] is returned only when profile filtering removes every test
+        tests = suite.get("tests") or None
         if tests:
             tests = [
                 t["name"] if isinstance(t, dict) else t
