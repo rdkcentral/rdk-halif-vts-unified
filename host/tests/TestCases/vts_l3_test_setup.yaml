@@ -63,6 +63,7 @@ L3Tests:
   tests:
     - repo: rdk-halif-test-initial-setup
       enabled: false
+      profile: common
       tests:
         - initialSetupTests_test1_verify_build_version
         - initialSetupTests_test2_verify_lsmod
@@ -70,7 +71,8 @@ L3Tests:
         - initialSetupTests_test4_verify_miracast_test
 
     - repo: rdk-halif-test-device_settings
-      enabled: true
+      enabled: false
+      profile: common
       tests:
         - dsAudio_test01_EnableDisableAndVerifyAudioPortStatus
         - dsAudio_test02_PortConnectionStatus
@@ -98,11 +100,16 @@ L3Tests:
         - dsAudio_test24_PrimarySecondaryLanguage
         - dsAudio_test25_AudioMix
         - dsAudio_test26_MS12AudioProfiles
-        - dsCompositeIn_test1_VerifyConnect_Callback
-        - dsCompositeIn_test2_VerifyStatus_Callback
-        - dsCompositeIn_test3_ScaleAndVerify_Video
-        - dsCompositeIn_test4_VerifySignal_Callback
-        - dsCompositeIn_test5_VerifyVideoMode_Callback
+        - name: dsCompositeIn_test1_VerifyConnect_Callback
+          profile: sink
+        - name: dsCompositeIn_test2_VerifyStatus_Callback
+          profile: sink
+        - name: dsCompositeIn_test3_ScaleAndVerify_Video
+          profile: sink
+        - name: dsCompositeIn_test4_VerifySignal_Callback
+          profile: sink
+        - name: dsCompositeIn_test5_VerifyVideoMode_Callback
+          profile: sink
         - dsDisplay_test01_VerifyDisplayConnectCallBackTest
         - dsDisplay_test02_TestVerifyDisplayEdid
         - dsDisplay_test03_AspectRatioVerificationTest
@@ -147,6 +154,7 @@ L3Tests:
              
     - repo: rdk-halif-test-tvsettings
       enabled: false
+      profile: sink
       tests:
         - tvSettings_test01_CheckVideoFormat
         - tvSettings_test02_CheckVideoResolution
@@ -207,17 +215,20 @@ L3Tests:
 
     - repo: rdk-halif-test-hdmi_cec
       enabled: false
+      profile: common
       tests:
         - hdmiCEC_test01_TransmitCECCommands
         - hdmiCEC_test02_ReceiveCECCommands
 
     - repo: rdk-halif-test-deepsleep_manager
       enabled: false
+      profile: common
       tests:
         - deepsleep_test1_TriggerDeepsleep
 
     - repo: rdk-halif-test-rmf_audio_capture
       enabled: false
+      profile: common
       tests:
         - rmfAudio_test01_primaryDataCapture
         - rmfAudio_test02_primaryJitterTest

@@ -266,6 +266,7 @@ python3 host/tests/TestCases/vts_l1l2_test.py \
   --config "$PWD/host/tests/configs/vts_rack_config.yml" \
   --deviceConfig "$PWD/host/tests/configs/vts_deviceConfig.yml"
 ```
+Note : Make sure the tests are run from the repository root path when executed using python tests.
 
 Review the test results in the console output and the log directory configured
 under same directory from where the python test was run (for example, `./logs`).

@@ -19,6 +19,7 @@
 #
 #******************************************************************************
 
+import csv
 import os
 import sys
 
@@ -56,6 +57,7 @@ class VTSTestHelperClass(utHelperClass):
         self.test_name = test_name
         self.qc_id = qc_id
         self.test_suites = test_suites or []
+        self.step_summary_rows = []
 
         self.test_setup_path = os.path.join(dir_path, setup_file_name)
         self.test_config_local_path = os.path.join(dir_path, test_config_file_name)
@@ -182,6 +184,76 @@ class VTSTestHelperClass(utHelperClass):
         except Exception as e:
             self.log.error(f"Failed to copy binaries: {e}")
             return False
+
+    def record_step_summary(self, suite_name, test_case, result):
+        """Append a RAFT step result to the VTS step summary CSV."""
+        step_summary_path = os.path.join(
+            self.testLogPath,
+            "step_summery.csv",
+        )
+        file_exists = os.path.exists(step_summary_path)
+        file_has_rows = file_exists and os.path.getsize(step_summary_path) > 0
+
+        with open(
+            step_summary_path,
+            "a",
+            newline="",
+            encoding="utf-8",
+        ) as summary_file:
+            writer = csv.writer(summary_file, lineterminator="\n")
+            if not file_has_rows:
+                writer.writerow([
+                    "Step Number",
+                    "Test Suite",
+                    "Test Case",
+                    "Result",
+                ])
+
+            if result == "SKIPPED":
+                result_name = "SKIPPED"
+            elif result is True:
+                result_name = "PASSED"
+            else:
+                result_name = "FAILED"
+
+            row = [
+                self.log.stepNum,
+                suite_name,
+                test_case,
+                result_name,
+            ]
+            self.step_summary_rows.append(row)
+            writer.writerow(row)
+
+    def write_step_summary(self):
+        """Rewrite the complete step summary after RAFT finalizes the test."""
+        step_summary_path = os.path.join(
+            self.testLogPath,
+            "step_summery.csv",
+        )
+        temporary_path = step_summary_path + ".tmp"
+        with open(
+            temporary_path,
+            "w",
+            newline="",
+            encoding="utf-8",
+        ) as summary_file:
+            writer = csv.writer(summary_file, lineterminator="\n")
+            writer.writerow([
+                "Step Number",
+                "Test Suite",
+                "Test Case",
+                "Result",
+            ])
+            writer.writerows(self.step_summary_rows)
+        os.replace(temporary_path, step_summary_path)
+
+    def run(self, powerOff=True):
+        """Run the test and persist step details after RAFT finalization."""
+        try:
+            return super().run(powerOff)
+        finally:
+            self.write_step_summary()
 
     def clean_binaries(self) -> bool:
         """
