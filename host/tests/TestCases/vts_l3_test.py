@@ -64,6 +64,49 @@ except ModuleNotFoundError:
 _repo_test_cache = {}
 
 
+def get_profile_type(device_config_file, summary_log):
+    """Read the active DUT profile type from the device configuration."""
+    config_path = Path(device_config_file).resolve()
+    if not config_path.is_file():
+        summary_log.error(f"Device config file not found: {config_path}")
+        return None
+
+    with open(config_path, "r", encoding="utf-8") as fp:
+        config = yaml.safe_load(fp) or {}
+
+    profile_types = {
+        str(cpe.get("profile_type", "")).strip().lower()
+        for cpe in config.get("deviceConfig", {}).values()
+        if isinstance(cpe, dict) and cpe.get("profile_type")
+    }
+    if not profile_types:
+        summary_log.warn(
+            "No profile_type configured; running common and profile-specific "
+            "L3 tests"
+        )
+        return ""
+    if len(profile_types) != 1:
+        summary_log.error(
+            "Device config contains multiple profile_type values: "
+            + ", ".join(sorted(profile_types))
+        )
+        return None
+
+    profile_type = profile_types.pop()
+    if profile_type not in ("source", "sink"):
+        summary_log.error(
+            f"Invalid profile_type '{profile_type}'; expected source or sink"
+        )
+        return None
+    return profile_type
+
+
+def applies_to_profile(profile, profile_type):
+    """Return whether a common/source/sink profile applies to this DUT."""
+    profile = str(profile or "common").strip().lower()
+    return not profile_type or profile in ("common", profile_type)
+
+
 def _load_module(py_file):
     module_name = f"vts_l3_{py_file.stem}_{abs(hash(str(py_file)))}"
 
@@ -212,6 +255,13 @@ def runL3TestInstances(
     with open(config_path, "r", encoding="utf-8") as fp:
         config = yaml.safe_load(fp) or {}
 
+    profile_type = get_profile_type(device_config_file, summary_log)
+    if profile_type is None:
+        return False
+
+    summary_log.info(
+        f"L3 profile type: {profile_type or 'unspecified'}"
+    )
     entries = config.get("L3Tests", {}).get("tests", [])
 
     final_result = True
@@ -222,11 +272,40 @@ def runL3TestInstances(
         if not entry.get("enabled", True):
             continue
 
+        entry_profile = entry.get("profile", "common")
+        if not applies_to_profile(entry_profile, profile_type):
+            summary_log.info(
+                f"Skipping repository '{entry.get('repo')}' for "
+                f"profile_type [{profile_type}] (profile: [{entry_profile}])"
+            )
+            continue
+
         repo = entry["repo"]
 
         class_map = discover_tests(repo)
 
-        for test_name in entry.get("tests", []):
+        for test_entry in entry.get("tests", []):
+            if isinstance(test_entry, dict):
+                test_name = test_entry.get("name")
+                test_profile = test_entry.get("profile", "common")
+            else:
+                test_name = test_entry
+                test_profile = "common"
+
+            if not applies_to_profile(test_profile, profile_type):
+                summary_log.info(
+                    f"Skipping {test_name} from {repo}: profile "
+                    f"[{test_profile}] does not apply to [{profile_type}]"
+                )
+                continue
+
+            if not test_name:
+                summary_log.error(
+                    f"Missing test name in profile [{test_profile}] "
+                    f"for repo '{repo}'"
+                )
+                final_result = False
+                continue
 
             test_class = class_map.get(test_name)
 

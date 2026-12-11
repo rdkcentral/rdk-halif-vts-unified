@@ -308,11 +308,18 @@ to select the tests to execute.
 | `L3Tests.test.suites` | L3 suites in the test binary. Keep the supplied entries. |
 | `L3Tests.tests[].repo` | Component repository under `vts_hal_test_components`. |
 | `L3Tests.tests[].enabled` | Set to `false` to skip the entry. Defaults to `true` if omitted. |
+| `L3Tests.tests[].profile` | Optional `common`, `source`, or `sink` restriction for all tests in the entry. Defaults to `common`. |
 | `L3Tests.tests[].tests` | Python test class names to run, in order. |
 
 Each name under `tests` must match a Python class defined in a module under
 `vts_hal_test_components/<repo>/host/tests`. These are class names, not the
-test case names registered in the HAL test binary.
+test case names registered in the HAL test binary. A test can also be written
+as `{name: <class>, profile: sink|source|common}` to restrict only that class.
+String entries default to `common`.
+
+The runner reads `deviceConfig.<cpe>.profile_type` and skips entries whose
+profile does not match the DUT. Repository-level `profile` filtering is
+applied before individual test-level filtering.
 
 The following example runs one Device Settings Audio test, the HDMI-CEC tests
 and the DeepSleep test:
@@ -378,7 +385,7 @@ Edit the supplied setup file in place. The component tests always read the
   before the test starts. Connect a mobile device with Cast enabled to the same
   Wi-Fi network. `miracast_Config.yml` provides commands for `realtek` and
   `amlogic`; add an entry for any other SoC vendor. Refer to the
-  [Initial Setup README](../../vts_hal_test_components/rdk-halif-test-initial-setup/README.md#test-setup-connections)
+  [Initial Setup README](https://github.com/rdkcentral/rdk-halif-test-initial-setup/blob/develop/README.md#test-setup-connections)
   for an example Wi-Fi configuration.
 - To skip these tests, set `enabled: false` for `rdk-halif-test-initial-setup`
   in `vts_l3_test_setup.yaml`.

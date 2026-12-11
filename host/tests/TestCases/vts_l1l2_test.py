@@ -101,10 +101,6 @@ class L1L2TestClass(VTSTestHelperClass):
  
         test_suites = self.test_setup.fields.get("test", {}).get("suites", {})
 
-        # logModule.testStart() resets the step counters, so keep a running total across suites
-        totals = {"totalSteps": 0, "totalStepsPassed": 0, "totalStepsFailed": 0, "totalStepsSkipped": 0}
-        failed_steps = {"": ""}
- 
         for suite_key, suite in test_suites.items():
             suite_name, test_cases = self.resolve_suite(suite)
             if suite_name is None:
@@ -122,35 +118,88 @@ class L1L2TestClass(VTSTestHelperClass):
             if not test_cases:
                 self.log.info(f"No test_cases in setup for {suite_name}; defaulting to ALL from catalog")
                 test_cases = ["all"]
- 
-            # One test entry per suite; each test case is logged as a step within it
-            self.log.testStart(suite_name, suite_name)
 
             if len(test_cases) == 1 and test_cases[0] == "all":
+                step_totals = {
+                    key: getattr(self.log, key)
+                    for key in (
+                        "totalSteps",
+                        "totalStepsPassed",
+                        "totalStepsFailed",
+                        "totalStepsSkipped",
+                    )
+                }
+                completed_step_numbers = set(self.log.failedSteps)
+                summary_start_time = self.summaryLog.testStartTime
+                summary_test_name = self.summaryLog.testName
+                summary_qc_id = self.summaryLog.qcId
+                self.summaryLog.testStart("Run all Test cases", suite_name)
                 self.log.stepStart(f"Test Suite: {suite_name} Run all Test cases")
                 result = self.run_all(suite_name, use_all_wait_time=False)
                 final_result = final_result and bool(result)
                 self.log.stepResult(result, f"Test Suite: {suite_name} Run all Test cases")
+                self.record_step_summary(
+                    suite_name,
+                    "Run all Test cases",
+                    result,
+                )
+                test_case_name = "Run all Test cases"
             else:
                 for tc in test_cases:
+                    step_totals = {
+                        key: getattr(self.log, key)
+                        for key in (
+                            "totalSteps",
+                            "totalStepsPassed",
+                            "totalStepsFailed",
+                            "totalStepsSkipped",
+                        )
+                    }
+                    completed_step_numbers = set(self.log.failedSteps)
+                    summary_start_time = self.summaryLog.testStartTime
+                    summary_test_name = self.summaryLog.testName
+                    summary_qc_id = self.summaryLog.qcId
+                    self.summaryLog.testStart(tc, suite_name)
                     self.log.stepStart(f"Test Suite: {suite_name} Test Case: {tc}")
                     result = self.runTest(suite_name, tc, use_all_wait_time=False)
                     final_result = final_result and bool(result)
                     self.log.stepResult(result, f"Test Suite: {suite_name} Test Case: {tc}")
+                    self.record_step_summary(suite_name, tc, result)
+                    for key, previous in step_totals.items():
+                        setattr(
+                            self.summaryLog,
+                            key,
+                            getattr(self.log, key) - previous,
+                        )
+                    self.summaryLog.failedSteps = {
+                        step: message
+                        for step, message in self.log.failedSteps.items()
+                        if step not in completed_step_numbers
+                    } or {"": ""}
+                    self.summaryLog.testResult(f"{suite_name}: {tc} Finished")
+                    self.summaryLog.testStartTime = summary_start_time
+                    self.summaryLog.testName = summary_test_name
+                    self.summaryLog.qcId = summary_qc_id
+                continue
 
-            self.log.testResult(f'{suite_name} Finished')
+            for key, previous in step_totals.items():
+                setattr(
+                    self.summaryLog,
+                    key,
+                    getattr(self.log, key) - previous,
+                )
+            self.summaryLog.failedSteps = {
+                step: message
+                for step, message in self.log.failedSteps.items()
+                if step not in completed_step_numbers
+            } or {"": ""}
+            self.summaryLog.testResult(
+                f"{suite_name}: {test_case_name} Finished"
+            )
+            self.summaryLog.testStartTime = summary_start_time
+            self.summaryLog.testName = summary_test_name
+            self.summaryLog.qcId = summary_qc_id
 
-            for key in totals:
-                totals[key] += getattr(self.log, key)
-            for step, message in self.log.failedSteps.items():
-                if step != "":
-                    failed_steps[f"{suite_name} [{step}]"] = message
-
-        # Restore the aggregate so the overall test result reflects every suite
-        for key, value in totals.items():
-            setattr(self.log, key, value)
-        self.log.failedSteps = failed_steps
- 
         # Stop UT menu
         for i, ut_menu in enumerate(self.ut_menu):
             self.log.info(f"[Instance {i}] Stopping test case...")
