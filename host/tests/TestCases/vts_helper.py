@@ -49,7 +49,8 @@ class VTSTestHelperClass(utHelperClass):
     def __init__(self, module_name: str, test_name: str, qc_id: str, test_suites: list = None, setup_file_name: str = None, test_config_file_name: str = None, log: logModule = None):
         super().__init__(test_name, qc_id, log)
 
-        self.log = log or logModule(self.__class__.__name__, level=logModule.INFO)
+        # Keep the per-test log created by testController (log passed in is the summary log)
+        self.log.setLevel(logModule.INFO)
 
         self.module_name = module_name
         self.test_name = test_name
@@ -93,6 +94,7 @@ class VTSTestHelperClass(utHelperClass):
         ).replace("\\", "/")
 
         profile_type = self.cpe.get("profile_type")
+        self.profile_type = (profile_type or "").lower()
         profile = device_test_setup.get("profile")
         profile = profile.format(profile_type=profile_type)
 
@@ -211,8 +213,6 @@ class VTSTestHelperClass(utHelperClass):
         Deploy artifacts and move to run directory.
         """
 
-        self.log.testStart(self.test_name, self.qc_id)
-
         if not self.copy_binaries():
             self.log.error("Failed to copy binaries to DUT")
             return False
@@ -244,11 +244,12 @@ class VTSTestHelperClass(utHelperClass):
                 test_case,
                 prompt,
                 wait_time,
-                False
+                True
             )
 
             if (
-                "Run Summary:" not in output
+                output is None
+                or "Run Summary:" not in output
                 or "Segmentation fault" in output
             ):
 
@@ -263,7 +264,7 @@ class VTSTestHelperClass(utHelperClass):
                 continue
 
             outputs.append(output)
-            result = ut_menu.collect_results(output, True)
+            result = ut_menu.collect_results(output, False)
             result = result if result is not None else False
             results.append(result)
 

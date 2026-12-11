@@ -22,7 +22,7 @@
 | Acronym | Description |
 |----------|-------------|
 | HAL | Hardware Abstraction Layer |
-| VTS | Verification Test Suite |
+| VTS | Vendor Test Suite |
 | UT | Unit Test |
 | DUT | Device Under Test |
 | L1 | Functional Tests |
@@ -114,7 +114,7 @@ Source the platform SDK before building. The build requires the SDK to define
 Example:
 
 ```bash
-source <sdk-environment-setup>
+source /opt/toolchains/rdk-glibc-x86_64-arm-toolchain/environment-setup-armv7vet2hf-neon-oe-linux-gnueabi
 ```
 
 ---
@@ -124,13 +124,17 @@ source <sdk-environment-setup>
 ## Linux Build
 
 ```bash
-./build.sh TARGET=linux
+git clone https://github.com/rdkcentral/rdk-halif-vts-unified.git
+cd rdk-halif-vts-unified
+./build.sh Target=linux
 ```
 
 ## ARM Build
 
 ```bash
-./build.sh TARGET=arm
+git clone https://github.com/rdkcentral/rdk-halif-vts-unified.git
+cd rdk-halif-vts-unified
+./build.sh Target=arm
 ```
 
 Optional exports
@@ -209,38 +213,6 @@ profile directories when present.
 
 ---
 
-# Running the Test Suite
-
-After build:
-
-```bash
-cd build/bin
-```
-
-### Run using Sink Profile
-
-```bash
-./run_hal_test.sh \
--p profiles/sink/unified_sink_hal_profile.yaml
-```
-
-### Run using Source Profile
-
-```bash
-./run_hal_test.sh \
--p profiles/source/unified_source_hal_profile.yaml
-```
-Note : for source device remove the TV settings tests from the [vts_l1l2_test_setup.yaml](host/tests/TestCases/vts_l1l2_test_setup.yaml). If not removed, the executable would display tvsettings tests and run from dummy library linked.
-
-### Run Directly
-
-```bash
-./hal_test \
--p profiles/sink/unified_sink_hal_profile.yaml
-```
-
----
-
 # Packaging
 
 The build automatically generates:
@@ -287,12 +259,21 @@ tar -xzf vts_hal_unified.tar.gz
 cd bin
 ```
 
-Run:
+### Run using Sink Profile
 
 ```bash
 ./run_hal_test.sh \
 -p profiles/sink/unified_sink_hal_profile.yaml
 ```
+
+### Run using Source Profile
+
+```bash
+./run_hal_test.sh \
+-p profiles/source/unified_source_hal_profile.yaml
+```
+Note : for source device remove the TV settings tests from the [vts_l1l2_test_setup.yaml](host/tests/TestCases/vts_l1l2_test_setup.yaml). If not removed, the executable would display tvsettings tests and run from dummy library linked.
+
 
 ---
 
