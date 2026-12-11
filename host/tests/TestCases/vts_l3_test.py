@@ -43,6 +43,7 @@ sys.path.append(os.path.join(dir_path, "../raft"))
 
 try:
     from raft.framework.core.logModule import logModule
+    from raft.framework.plugins.ut_raft.utYamlLoader import UtYamlLoader
 except ModuleNotFoundError:
     class logModule:
         INFO = 20
@@ -64,35 +65,123 @@ except ModuleNotFoundError:
 _repo_test_cache = {}
 
 
-def get_profile_type(device_config_file, summary_log):
-    """Read the active DUT profile type from the device configuration."""
+def get_active_platform(
+    config_file,
+    summary_log,
+    rack_name=None,
+    slot_number=None,
+    slot_name=None,
+):
+    """Resolve the DUT platform using RAFT's rack and slot selection rules."""
+    config_path = Path(config_file).resolve()
+    if not config_path.is_file():
+        summary_log.error(f"Rack config file not found: {config_path}")
+        return None
+
+    try:
+        config = UtYamlLoader.safe_load(config_path) or {}
+    except (OSError, TypeError, ValueError, yaml.YAMLError) as exc:
+        summary_log.error(f"Failed loading rack config [{config_path}]: {exc}")
+        return None
+
+    racks = config.get("rackConfig", {})
+    if not racks:
+        summary_log.error(f"No rack configuration found in: {config_path}")
+        return None
+
+    if rack_name:
+        rack = next(
+            (
+                rack
+                for rack in racks.values()
+                if isinstance(rack, dict) and rack.get("name") == rack_name
+            ),
+            None,
+        )
+    else:
+        rack = next(iter(racks.values()), None)
+    if not isinstance(rack, dict):
+        summary_log.error(f"Rack not found: {rack_name or 'first rack'}")
+        return None
+
+    slots = [
+        value
+        for key, value in rack.items()
+        if key.startswith("slot") and isinstance(value, dict)
+    ]
+    if slot_number is not None:
+        if slot_number < 1 or slot_number > len(slots):
+            summary_log.error(f"Slot number out of range: {slot_number}")
+            return None
+        slot = slots[slot_number - 1]
+    elif slot_name:
+        slot = next(
+            (slot for slot in slots if slot.get("name") == slot_name),
+            None,
+        )
+    else:
+        slot = slots[0] if slots else None
+    if not isinstance(slot, dict):
+        summary_log.error(f"Slot not found in rack [{rack_name or rack.get('name')}]")
+        return None
+
+    for device_entry in slot.get("devices", []):
+        if not isinstance(device_entry, dict) or "dut" not in device_entry:
+            continue
+        platform = device_entry["dut"].get("platform")
+        if platform:
+            return str(platform)
+
+    summary_log.error(
+        f"DUT platform not configured for rack slot [{slot.get('name')}]"
+    )
+    return None
+
+
+def get_profile_type(
+    device_config_file,
+    active_platform,
+    summary_log,
+):
+    """Read the profile type for the active DUT platform."""
     config_path = Path(device_config_file).resolve()
     if not config_path.is_file():
         summary_log.error(f"Device config file not found: {config_path}")
         return None
 
-    with open(config_path, "r", encoding="utf-8") as fp:
-        config = yaml.safe_load(fp) or {}
-
-    profile_types = {
-        str(cpe.get("profile_type", "")).strip().lower()
-        for cpe in config.get("deviceConfig", {}).values()
-        if isinstance(cpe, dict) and cpe.get("profile_type")
-    }
-    if not profile_types:
-        summary_log.warn(
-            "No profile_type configured; running common and profile-specific "
-            "L3 tests"
-        )
-        return ""
-    if len(profile_types) != 1:
+    try:
+        config = UtYamlLoader.safe_load(config_path) or {}
+    except (OSError, TypeError, ValueError, yaml.YAMLError) as exc:
         summary_log.error(
-            "Device config contains multiple profile_type values: "
-            + ", ".join(sorted(profile_types))
+            f"Failed loading device config [{config_path}]: {exc}"
         )
         return None
 
-    profile_type = profile_types.pop()
+    cpe = next(
+        (
+            value
+            for value in config.get("deviceConfig", {}).values()
+            if (
+                isinstance(value, dict)
+                and str(value.get("platform", "")) == active_platform
+            )
+        ),
+        None,
+    )
+    if cpe is None:
+        summary_log.error(
+            f"CPE entry not found for active platform [{active_platform}]"
+        )
+        return None
+
+    profile_type = str(cpe.get("profile_type", "")).strip().lower()
+    if not profile_type:
+        summary_log.warn(
+            f"No profile_type configured for platform [{active_platform}]; "
+            "running all L3 tests"
+        )
+        return ""
+
     if profile_type not in ("source", "sink"):
         summary_log.error(
             f"Invalid profile_type '{profile_type}'; expected source or sink"
@@ -238,7 +327,10 @@ def runL3TestInstances(
     summary_log,
     config_file,
     device_config_file,
-    suite_config_path=None
+    suite_config_path=None,
+    rack_name=None,
+    slot_number=None,
+    slot_name=None,
 ):
     config_path = (
         Path(suite_config_path).resolve()
@@ -255,7 +347,21 @@ def runL3TestInstances(
     with open(config_path, "r", encoding="utf-8") as fp:
         config = yaml.safe_load(fp) or {}
 
-    profile_type = get_profile_type(device_config_file, summary_log)
+    active_platform = get_active_platform(
+        config_file,
+        summary_log,
+        rack_name,
+        slot_number,
+        slot_name,
+    )
+    if active_platform is None:
+        return False
+
+    profile_type = get_profile_type(
+        device_config_file,
+        active_platform,
+        summary_log,
+    )
     if profile_type is None:
         return False
 
@@ -365,6 +471,25 @@ def _parse_cli_args():
         default=None
     )
 
+    parser.add_argument(
+        "--rack",
+        dest="rack_name",
+        default=None
+    )
+
+    parser.add_argument(
+        "--slot",
+        dest="slot_number",
+        type=int,
+        default=None
+    )
+
+    parser.add_argument(
+        "--slotName",
+        dest="slot_name",
+        default=None
+    )
+
     return parser.parse_args()
 
 
@@ -381,7 +506,10 @@ if __name__ == "__main__":
         summary_log=summary_log,
         config_file=args.config,
         device_config_file=args.device_config,
-        suite_config_path=args.suite_config
+        suite_config_path=args.suite_config,
+        rack_name=args.rack_name,
+        slot_number=args.slot_number,
+        slot_name=args.slot_name,
     )
 
     raise SystemExit(0 if result else 1)

@@ -481,6 +481,7 @@ python3 host/tests/TestCases/vts_l3_test.py \
   --config "$PWD/host/tests/configs/vts_rack_config.yml" \
   --deviceConfig "$PWD/host/tests/configs/vts_deviceConfig.yml"
 ```
+Note : Make sure the tests are run from the repository root path when executed using python tests.
 
 The entrypoint runs the enabled tests in order, prints
 `Running <test class> from <repo>` for each one and exits with:
