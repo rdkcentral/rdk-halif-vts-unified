@@ -120,7 +120,7 @@ L3Tests:
         - dsDisplay_test01_VerifyDisplayConnectCallBackTest
         - name: dsDisplay_test02_TestVerifyDisplayEdid
           profile: source
-        - name: dsDisplay_test03_AspectRatioVerification
+        - name: dsDisplay_test03_AspectRatioVerificationTest
           profile: source
         - name: dsDisplay_test04_TestVerifyDisplayEdidBytes
           profile: source
