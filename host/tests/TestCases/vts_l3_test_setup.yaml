@@ -75,7 +75,8 @@ L3Tests:
       profile: common
       tests:
         - dsAudio_test01_EnableDisableAndVerifyAudioPortStatus
-        - dsAudio_test02_PortConnectionStatus
+        - name: dsAudio_test02_PortConnectionStatus
+          profile: sink
         - dsAudio_test03_MS12AudioCompression
         - dsAudio_test04_MS12DialogueEnhancer
         - dsAudio_test05_MS12DolbyVolume
@@ -88,18 +89,24 @@ L3Tests:
         - dsAudio_test12_MS12MISteering
         - dsAudio_test13_MS12GraphicEqualizer
         - dsAudio_test14_MS12LEConfig
-        - dsAudio_test15_ARCPort
-        - dsAudio_test16_ARCSAD
+        - name: dsAudio_test15_ARCPort
+          profile: sink
+        - name: dsAudio_test16_ARCSAD
+          profile: sink
         - dsAudio_test17_OutputMode
-        - dsAudio_test18_AudioLevel
-        - dsAudio_test19_AudioGain
+        - name: dsAudio_test18_AudioLevel
+          profile: sink
+        - name: dsAudio_test19_AudioGain
+          profile: sink
         - dsAudio_test20_MuteUnMute
         - dsAudio_test21_AudioDelay
         - dsAudio_test22_AudioFormat
         - dsAudio_test23_AssociateMix
         - dsAudio_test24_PrimarySecondaryLanguage
-        - dsAudio_test25_AudioMix
-        - dsAudio_test26_MS12AudioProfiles
+        - name: dsAudio_test25_AudioMix
+          profile: sink
+        - name: dsAudio_test26_MS12AudioProfiles
+          profile: sink
         - name: dsCompositeIn_test1_VerifyConnect_Callback
           profile: sink
         - name: dsCompositeIn_test2_VerifyStatus_Callback
@@ -111,46 +118,76 @@ L3Tests:
         - name: dsCompositeIn_test5_VerifyVideoMode_Callback
           profile: sink
         - dsDisplay_test01_VerifyDisplayConnectCallBackTest
-        - dsDisplay_test02_TestVerifyDisplayEdid
-        - dsDisplay_test03_AspectRatioVerificationTest
-        - dsDisplay_test04_TestVerifyDisplayEdidBytes
-        - dsDisplay_test05_AVIContentTypeVerificationTest
-        - dsDisplay_test06_AVIScanInfoVerificationTest
-        - dsDisplay_test07_VerifyALLM_Mode
+        - name: dsDisplay_test02_TestVerifyDisplayEdid
+          profile: source
+        - name: dsDisplay_test03_AspectRatioVerification
+          profile: source
+        - name: dsDisplay_test04_TestVerifyDisplayEdidBytes
+          profile: source
+        - name: dsDisplay_test05_AVIContentTypeVerificationTest
+          profile: source
+        - name: dsDisplay_test06_AVIScanInfoVerificationTest
+          profile: source
+        - name: dsDisplay_test07_VerifyALLM_Mode
+          profile: source
         - dsFPD_test01_EnableDisableAndVerifyLEDIndicators
         - dsFPD_test02_SetVerifyLEDIndicatorsBrightness
         - dsFPD_test03_SetVerifyLEDIndicatorsBlink
         - dsFPD_test04_SetVerifyLEDIndicatorsColor
         - dsFPD_test05_SetVerifyFPPattern
         - dsHdmiIn_test01_ConnectionCallback_Verify
-        - dsHdmiIn_test02_SignalChangeCallback_Verify
-        - dsHdmiIn_test03_PortStatusCallback_Verify
-        - dsHdmiIn_test04_VideoModeChangeCallback_Verify
-        - dsHdmiIn_test05_AllmChangeCallback_Verify
-        - dsHdmiIn_test06_AVlatencyCallback_Verify
-        - dsHdmiIn_test07_AVIChangeCallback_Verify
+        - name: dsHdmiIn_test02_SignalChangeCallback_Verify
+          profile: sink
+        - name: dsHdmiIn_test03_PortStatusCallback_Verify
+          profile: sink
+        - name: dsHdmiIn_test04_VideoModeChangeCallback_Verify
+          profile: sink
+        - name: dsHdmiIn_test05_AllmChangeCallback_Verify
+          profile: sink
+        - name: dsHdmiIn_test06_AVlatencyCallback_Verify
+          profile: sink
+        - name: dsHdmiIn_test07_AVIChangeCallback_Verify
+          profile: sink
         - dsHdmiIn_test08_SelectPortAndVerifyPortStatus
         - dsHdmiIn_test09_ScaleVideoAndVerify
-        - dsHdmiIn_test10_ZoomModeAndVerify
-        - dsHdmiIn_test11_GetEDIDInfo_Verify
-        - dsHdmiIn_test12_GetSpdInfo_Verify
-        - dsHdmiIn_test13_SetAndGetEDIDVersion
-        - dsHdmiIn_test14_SetEDID2ALLMSupport
-        - dsHdmiIn_test15_SetGetVrrStatusAndCallback
+        - name: dsHdmiIn_test10_ZoomModeAndVerify
+          profile: source
+        - name: dsHdmiIn_test11_GetEDIDInfo_Verify
+          profile: sink
+        - name: dsHdmiIn_test12_GetSpdInfo_Verify
+          profile: sink
+        - name: dsHdmiIn_test13_SetAndGetEDIDVersion
+          profile: sink
+        - name: dsHdmiIn_test14_SetEDID2ALLMSupport
+          profile: sink
+        - name: dsHdmiIn_test15_SetGetVrrStatusAndCallback
+          profile: sink
         - dsHost_test1_VerifyTemperature
-        - dsVideoDevice_test1_FrameratePreChangePostChangeCallback_Verify
-        - dsVideoDevice_test2_SetAndGetZoomMode
-        - dsVideoDevice_test3_SetDisplayFramerate
-        - dsVideoDevice_test4_SetAndGetFRFMode
-        - dsVideoPort_test1_VerifyVideoContent_Format_Callback
+        - name: dsVideoDevice_test1_FrameratePreChangePostChangeCallback_Verify
+          profile: sink
+        - name: dsVideoDevice_test2_SetAndGetZoomMode
+          profile: source
+        - name: dsVideoDevice_test3_SetDisplayFramerate
+          profile: sink
+        - name: dsVideoDevice_test4_SetAndGetFRFMode
+          profile: sink
+        - name: dsVideoPort_test1_VerifyVideoContent_Format_Callback
+          profile: sink
         - dsVideoPort_test2_EnableDisableAndVerifyPortStatus
-        - dsVideoPort_test3_VerifyHDCP_Version
-        - dsVideoPort_test4_VerifyResolution
-        - dsVideoPort_test5_VerifyHDCP_Callback
-        - dsVideoPort_test6_VerifyVideoContentFormats
-        - dsVideoPort_test7_ResetToSDRMode
-        - dsVideoPort_test8_VerifyColorDepth
-        - dsVideoPort_test9_VerifyBackgroundColor
+        - name: dsVideoPort_test3_VerifyHDCP_Version
+          profile: source
+        - name: dsVideoPort_test4_VerifyResolution
+          profile: source
+        - name: dsVideoPort_test5_VerifyHDCP_Callback
+          profile: source
+        - name: dsVideoPort_test6_VerifyVideoContentFormats
+          profile: source
+        - name: dsVideoPort_test7_ResetToSDRMode
+          profile: source
+        - name: dsVideoPort_test8_VerifyColorDepth
+          profile: source
+        - name: dsVideoPort_test9_VerifyBackgroundColor
+          profile: source
              
     - repo: rdk-halif-test-tvsettings
       enabled: false
