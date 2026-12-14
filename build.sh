@@ -644,6 +644,12 @@ EOF
             | sort
     )
 
+    local rmf_audio_capture_profile="${BIN_DIR}/profiles/rmfAudioCaptureAuxNotSupported.yaml"
+    if printf '%s\n' "${TEST_REPOS}" | grep -Fxq "rdk-halif-test-rmf_audio_capture" && \
+        [ -f "${rmf_audio_capture_profile}" ]; then
+        echo "include_${include_index}: profiles/rmfAudioCaptureAuxNotSupported.yaml" >> "${unified_profile}"
+        yaml_count=$((yaml_count + 1))
+    fi
 
     echo "Generated runtime profile: ${unified_profile}"
     echo "Includes: ${yaml_count} profile files"
