@@ -280,7 +280,7 @@ Note : for source device remove the TV settings tests from the [vts_l1l2_test_se
 # L3 Test Execution
 
 L3 tests are run through Python/RAFT automation. For setup and execution, see
-the [VTS L3 Test Procedure](docs/pages/vts-l3-test-procedure.md).
+the [VTS L3 Test Procedure](docs/pages/vts-L3-Test-Procedure.md).
 
 ---
 
